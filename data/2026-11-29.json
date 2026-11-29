@@ -1,0 +1,236 @@
+{
+  "date": "2026-11-29",
+  "summary": "Confluent kể lại chuyện dùng agent dịch Kafka client sang Rust phải làm lại từ đầu; RabbitMQ 4.4.1 siết HTTP API; CloudNativePG 1.31 RC1 hỗ trợ PostgreSQL 19 kèm loạt breaking change.",
+  "sections": [
+    {
+      "title": "Backend",
+      "items": [
+        {
+          "title": "RabbitMQ 4.4.1 và 4.3.8: HTTP API chặt hơn, cần Erlang 27",
+          "summary": "Bản bảo trì sửa health check của quorum queue leader, import/export definitions và việc xoay log theo giờ trước đây không chạy. Kèm nhiều thay đổi hành vi: endpoint nhận JSON bắt buộc header content-type: application/json, một số endpoint chỉ dành cho tag administrator, từ chối publish qua HTTP khi đang có resource alarm và trả 400 cho tên queue, stream, exchange không phải UTF-8.",
+          "apply": "Trước khi nâng cấp, rà các script và tool gọi Management API (curl không set content-type, tài khoản monitoring không có quyền admin) và kiểm tra phiên bản Erlang của node.",
+          "source": {
+            "title": "RabbitMQ releases",
+            "url": "https://github.com/rabbitmq/rabbitmq-server/releases"
+          },
+          "published": "2026-11-16",
+          "kind": "tin"
+        },
+        {
+          "title": "SQLAlchemy 2.1.9 và 2.0.58: sửa UPDATE thừa khi xoá quan hệ one-to-many",
+          "summary": "Bản 2.1.9 sửa lỗi ORM phát ra UPDATE trùng lặp ở bước post-update khi xoá trong quan hệ one-to-many, sửa cache của loader option và correlation với LATERAL; Result.mappings() được tăng tốc bằng Cython. Nhánh 2.0 nhận phần lớn các bản sửa này, thêm reflection cho kiểu TSQUERY và REGCONFIG của PostgreSQL.",
+          "apply": "Nếu dùng loader option phức tạp hoặc LATERAL, nâng lên và chạy lại test integration; với service đọc nhiều bằng .mappings() có thể đo lại thời gian serialize.",
+          "source": {
+            "title": "SQLAlchemy releases",
+            "url": "https://github.com/sqlalchemy/sqlalchemy/releases"
+          },
+          "published": "2026-11-16",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "DevOps / Cloud",
+      "items": [
+        {
+          "title": "CloudNativePG 1.31.0-rc1: hỗ trợ PostgreSQL 19, failover dựa trên Lease",
+          "summary": "Bản RC thêm hỗ trợ PostgreSQL 19, failover và switchover tin cậy hơn nhờ primary Lease, và tự phát hiện rồi cô lập replica lệch timeline. Danh sách breaking change dài: database mới không còn cấp CONNECT cho PUBLIC, pod tắt automount service account token (gây rolling update một lần), smartShutdownTimeout mặc định về 0, bootstrap chạy bằng init container thay vì Job, status port chỉ dùng TLS. Bản ổn định 1.30.2 trước đó đã bỏ PostgreSQL 14 và đổi image mặc định sang 18.7.",
+          "apply": "Chạy thử 1.31 RC trên cluster staging, đặc biệt kiểm tra role ứng dụng có còn kết nối được vào database mới và tooling nào đang theo dõi Job bootstrap.",
+          "source": {
+            "title": "CloudNativePG releases",
+            "url": "https://github.com/cloudnative-pg/cloudnative-pg/releases"
+          },
+          "published": "2026-11-25",
+          "kind": "tin"
+        },
+        {
+          "title": "GitHub Actions runner images: Go mặc định lên 1.26, ubuntu-latest chuẩn bị sang 26.04",
+          "summary": "Loạt image ngày 23 đến 25/11 đã gỡ Go 1.24 khỏi tool cache và thêm Go 1.27.4; thông báo kèm theo cho biết nhãn ubuntu-latest sẽ trỏ sang Ubuntu 26.04 trong tháng 11, còn ổ D: của runner Windows chuyển sang ReFS từ 30/11. Song song, GitHub sẽ chặn mặc định trigger pull_request_target ở repo public từ 2/12 nếu không có event policy cho phép.",
+          "apply": "Ghim runs-on: ubuntu-24.04 và go-version tường minh cho pipeline quan trọng, rồi chủ động thử ubuntu-26.04 ở một nhánh; repo public nào còn dùng pull_request_target cần tạo event policy hoặc chuyển workflow trước 2/12.",
+          "source": {
+            "title": "actions/runner-images releases",
+            "url": "https://github.com/actions/runner-images/releases"
+          },
+          "published": "2026-11-23",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "AI Engineering thực chiến",
+      "items": [
+        {
+          "title": "Confluent dùng agent dịch Kafka Java client sang Rust: ba tháng đầu phải bỏ",
+          "summary": "Confluent kể lại quá trình dùng coding agent dịch client Java của Kafka sang một lõi Rust làm nền cho client Rust (đã GA) và Python (preview). Lần dịch đầu bị bỏ sau nhiều tuần; bộ test dịch theo vẫn pass dù code có lệnh sleep ở mỗi vòng lặp mạng, chỉ lộ ra khi chạy benchmark. Quy trình cuối gồm agent quản lý dự án điều phối một agent viết code và một agent phản biện, kỹ sư duyệt kế hoạch và quyết định kiến trúc; nhờ vậy việc áp 191 commit upstream của Kafka 4.4.0 chỉ mất chưa tới hai ngày làm việc.",
+          "apply": "Khi giao agent viết hoặc migrate code, đừng coi test pass là đủ: thêm kiểm tra hiệu năng và một vòng review độc lập vào vòng lặp, và mô tả hành vi mong muốn thay vì chỉ ra lệnh dịch.",
+          "source": {
+            "title": "Using Agentic AI to create the next generation of non-Java Kafka clients",
+            "url": "https://developer.confluent.io/blog/using-agentic-ai-to-create-non-java-clients/"
+          },
+          "published": "2026-11",
+          "kind": "tin"
+        },
+        {
+          "title": "CrewAI 1.15.42 đến 1.15.45: Knowledge mặc định dùng Qdrant cục bộ, siết xác thực server",
+          "summary": "Bản 1.15.42 đưa ChromaDB thành extra tuỳ chọn và cho Knowledge mặc định chạy trên Qdrant cục bộ, cho phép gắn thêm tool vào agent đứng riêng sau khi tạo. Các bản sau giới hạn mọi đường dẫn FilePath trong thư mục làm việc, chỉ nhận ảnh PNG, JPEG, GIF, WEBP, và ở 1.15.45 từ chối credential rỗng, so sánh bằng thời gian hằng định và bỏ credential khi redirect sang origin khác.",
+          "apply": "Nếu đang dựa vào ChromaDB mặc định, cài extra tương ứng hoặc chủ động chuyển dữ liệu Knowledge trước khi nâng cấp, tránh agent mất ngữ cảnh mà không báo lỗi.",
+          "source": {
+            "title": "crewAI releases",
+            "url": "https://github.com/crewAIInc/crewAI/releases"
+          },
+          "published": "2026-11-24",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "System Design & Architecture",
+      "items": [
+        {
+          "title": "Please stop calling databases CP or AP (Martin Kleppmann)",
+          "summary": "Bài phân tích vì sao nhãn CP/AP của định lý CAP gần như vô dụng khi chọn database: định nghĩa consistency trong CAP là linearizability, availability đòi mọi node không lỗi đều phải trả lời, và hầu hết hệ thống thực tế không thoả trọn vẹn cả hai. Kleppmann đề xuất nói cụ thể bằng mô hình nhất quán (linearizable, causal, read-your-writes) và độ trễ khi có hoặc không có phân mảnh mạng.",
+          "apply": "Trong design doc, thay câu 'hệ thống này là AP' bằng mô tả rõ client đọc được gì sau khi ghi và hệ thống làm gì khi mất kết nối giữa các AZ.",
+          "source": {
+            "title": "Please stop calling databases CP or AP",
+            "url": "https://martin.kleppmann.com/2015/05/11/please-stop-calling-databases-cp-or-ap.html"
+          },
+          "published": "2015-05-11",
+          "kind": "bài đọc"
+        },
+        {
+          "title": "How Figma's databases team lived to tell the scale",
+          "summary": "Case study về việc shard ngang Postgres trên RDS sau khi đã tách dọc theo nhóm bảng: chọn shard key theo nhóm (colo) các bảng có chung khoá, dùng view logic để thử sharding trước khi tách vật lý, và tự viết lớp proxy định tuyến truy vấn. Điểm đáng học là cách giảm rủi ro bằng các bước đảo ngược được thay vì một lần cắt lớn.",
+          "apply": "Trước khi shard, thử nhóm bảng theo khoá chung và đo xem bao nhiêu truy vấn hiện tại sẽ thành truy vấn xuyên shard.",
+          "source": {
+            "title": "How Figma's databases team lived to tell the scale",
+            "url": "https://www.figma.com/blog/how-figmas-databases-team-lived-to-tell-the-scale/"
+          },
+          "published": "2024-03",
+          "kind": "bài đọc"
+        }
+      ]
+    },
+    {
+      "title": "Open Source & công cụ mới",
+      "items": [
+        {
+          "title": "Blobasaur 0.10.0: blob store trên SQLite nói giao thức Redis",
+          "summary": "Server lưu blob viết bằng Rust, mỗi shard là một file SQLite, chia dữ liệu bằng multi-probe consistent hashing và hỗ trợ dời shard khi đổi số lượng. Client Redis bình thường kết nối được, hỗ trợ SET/GET/DEL với TTL, hash có namespace, nén zstd, lz4, gzip, brotli, metric Prometheus; dự án không có xác thực nên chỉ dùng trong mạng nội bộ tin cậy.",
+          "apply": "Thử trên home lab làm nơi chứa thumbnail hoặc cache file lớn mà Redis tốn RAM: docker run ghcr.io/iamd3vil/blobasaur:latest với một config.toml, rồi dùng redis-cli để kiểm tra.",
+          "source": {
+            "title": "iamd3vil/blobasaur",
+            "url": "https://github.com/iamd3vil/blobasaur"
+          },
+          "published": "2026-11-26",
+          "kind": "tin"
+        },
+        {
+          "title": "RustFS 1.0.7: bản vá cho object storage tương thích S3",
+          "summary": "Bản bảo trì chủ yếu backport các sửa lỗi cho scanner, thống kê dung lượng, xoá hàng loạt, heal sau khi node khởi động lại, kiểm tra credential root của STS và KMS/SSE. Đây là bản thứ hai trong tháng sau 1.0.6, cho thấy nhánh 1.0 đang được vá dày.",
+          "apply": "Nếu đã thay MinIO bằng RustFS trên home lab, nâng lên 1.0.7 và đọc kỹ ghi chú nâng cấp nhiều node (nâng hết các node trước khi đổi pool).",
+          "source": {
+            "title": "RustFS releases",
+            "url": "https://github.com/rustfs/rustfs/releases"
+          },
+          "published": "2026-11-26",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "Career & kỹ năng mềm",
+      "items": [
+        {
+          "title": "Small CLs (Google Engineering Practices)",
+          "summary": "Hướng dẫn cho người viết code về cách chia thay đổi thành CL nhỏ, mỗi CL làm một việc: review nhanh và kỹ hơn, ít bug lọt hơn, dễ revert và ít bị chặn. Tài liệu đưa ra các cách tách cụ thể như tách refactor khỏi thay đổi hành vi, chia theo tầng hoặc theo file, và luôn gửi kèm test.",
+          "apply": "Đặt quy ước cho team: PR tách refactor riêng, và PR trên khoảng 400 dòng thay đổi cần giải thích vì sao không chia nhỏ được.",
+          "source": {
+            "title": "Small CLs",
+            "url": "https://google.github.io/eng-practices/review/developer/small-cls.html"
+          },
+          "published": "2019-09",
+          "kind": "bài đọc"
+        },
+        {
+          "title": "Documenting Architecture Decisions (Michael Nygard)",
+          "summary": "Bài gốc đề xuất Architecture Decision Record: mỗi quyết định kiến trúc là một file ngắn gồm bối cảnh, quyết định, trạng thái và hệ quả, lưu cùng repo. Mục tiêu là để người đến sau hiểu vì sao hệ thống như hiện tại, tránh lặp lại tranh luận hoặc gỡ bỏ thứ có lý do tồn tại.",
+          "apply": "Tạo thư mục docs/adr và viết ADR đầu tiên cho quyết định gần nhất của team, giới hạn một trang.",
+          "source": {
+            "title": "Documenting Architecture Decisions",
+            "url": "https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions"
+          },
+          "published": "2011-11-15",
+          "kind": "bài đọc"
+        }
+      ]
+    }
+  ],
+  "knowledge": {
+    "title": "Partial index: chỉ đánh index phần dữ liệu thật sự được truy vấn",
+    "body": "Partial index là index kèm điều kiện WHERE, chỉ chứa các dòng thoả điều kiện đó. Nó hợp với bảng mà truy vấn nóng chỉ chạm một phần nhỏ dữ liệu, ví dụ đơn hàng đang pending trong hàng triệu đơn đã xong, hoặc bản ghi chưa bị xoá mềm. Index nhỏ hơn nhiều nên vừa RAM hơn, ghi rẻ hơn vì dòng không thoả điều kiện không phải cập nhật index.\n\nPlanner chỉ dùng partial index khi điều kiện trong truy vấn suy ra được điều kiện của index, nên hãy viết WHERE khớp đúng biểu thức (status = 'pending', không phải truyền tham số kiểu status = $1 rồi mong planner hiểu). Partial unique index còn giải được ràng buộc kiểu 'mỗi user chỉ có một email chưa xoá', điều mà unique constraint thường không làm được với xoá mềm.",
+    "example": "-- Chỉ index đơn đang chờ xử lý\nCREATE INDEX CONCURRENTLY idx_orders_pending\n  ON orders (created_at)\n  WHERE status = 'pending';\n\n-- Truy vấn dùng được index vì điều kiện khớp\nSELECT id FROM orders\nWHERE status = 'pending'\nORDER BY created_at LIMIT 100;\n\n-- Unique chỉ trên bản ghi chưa xoá mềm\nCREATE UNIQUE INDEX uq_users_email_active\n  ON users (lower(email))\n  WHERE deleted_at IS NULL;"
+  },
+  "sources": [
+    {
+      "title": "RabbitMQ releases",
+      "url": "https://github.com/rabbitmq/rabbitmq-server/releases"
+    },
+    {
+      "title": "SQLAlchemy releases",
+      "url": "https://github.com/sqlalchemy/sqlalchemy/releases"
+    },
+    {
+      "title": "CloudNativePG releases",
+      "url": "https://github.com/cloudnative-pg/cloudnative-pg/releases"
+    },
+    {
+      "title": "actions/runner-images releases",
+      "url": "https://github.com/actions/runner-images/releases"
+    },
+    {
+      "title": "pull_request_target blocked by default December 2",
+      "url": "https://github.blog/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2"
+    },
+    {
+      "title": "Using Agentic AI to create the next generation of non-Java Kafka clients",
+      "url": "https://developer.confluent.io/blog/using-agentic-ai-to-create-non-java-clients/"
+    },
+    {
+      "title": "confluentinc/kafka-clients",
+      "url": "https://github.com/confluentinc/kafka-clients"
+    },
+    {
+      "title": "crewAI releases",
+      "url": "https://github.com/crewAIInc/crewAI/releases"
+    },
+    {
+      "title": "Please stop calling databases CP or AP",
+      "url": "https://martin.kleppmann.com/2015/05/11/please-stop-calling-databases-cp-or-ap.html"
+    },
+    {
+      "title": "How Figma's databases team lived to tell the scale",
+      "url": "https://www.figma.com/blog/how-figmas-databases-team-lived-to-tell-the-scale/"
+    },
+    {
+      "title": "iamd3vil/blobasaur",
+      "url": "https://github.com/iamd3vil/blobasaur"
+    },
+    {
+      "title": "RustFS releases",
+      "url": "https://github.com/rustfs/rustfs/releases"
+    },
+    {
+      "title": "Small CLs",
+      "url": "https://google.github.io/eng-practices/review/developer/small-cls.html"
+    },
+    {
+      "title": "Documenting Architecture Decisions",
+      "url": "https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions"
+    },
+    {
+      "title": "PostgreSQL: Partial Indexes",
+      "url": "https://www.postgresql.org/docs/current/indexes-partial.html"
+    }
+  ],
+  "generated_at": "2026-11-29T01:28:27Z"
+}
