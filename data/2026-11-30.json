@@ -1,0 +1,194 @@
+{
+  "date": "2026-11-30",
+  "summary": "LinkedIn giảm shuffle fetch failure từ 750 xuống 20 mỗi ngày nhờ Celeborn, Alertmanager 0.35.1 sửa lệch idle timeout với Prometheus, NetBird 0.84 vá lỗi ACL có thể mở port container.",
+  "sections": [
+    {
+      "title": "Backend",
+      "items": [
+        {
+          "title": "Laravel 13.43.0: ba bản vá bảo mật và attribute #[RetryFor] cho queue",
+          "summary": "Bản phát hành vá một lỗi vượt qua cơ chế bảo vệ, lỗi bỏ qua hạn của temporary signed URL và XSS trên trang debug; đồng thời siết kiểm tra email theo RFC 5321, thêm #[RetryFor] để khai báo thời gian retry job và JsonSchema::rules() sinh rule validation từ schema. Ngày 24/11 có thêm 13.44.1 và 12.74.0 cho nhánh cũ.",
+          "apply": "Nếu dùng temporary signed URL cho link tải file hoặc reset mật khẩu, nâng lên 13.43+ (hoặc 12.74 nếu còn ở nhánh 12) và kiểm tra lại test về email vì validation giờ chặt hơn.",
+          "source": {
+            "title": "laravel/framework releases",
+            "url": "https://github.com/laravel/framework/releases"
+          },
+          "published": "2026-11-17",
+          "kind": "tin"
+        },
+        {
+          "title": "Drizzle ORM v1.0.0-rc.6: chuyển giải mã kết quả sang codec, bỏ cast tự động",
+          "summary": "Driver không còn tự cấu hình cách giải mã output; việc này chuyển sang codec, và các cast bọc quanh cột được chọn bị bỏ, nhờ đó sửa lỗi select distinct kèm order by trên Postgres, MySQL, CockroachDB và MSSQL. Một số driver giờ trả bigint hoặc vài kiểu dữ liệu dưới dạng text, và ném lỗi khi không biểu diễn được kiểu mà không mất dữ liệu.",
+          "apply": "Nếu đang thử nhánh 1.0 RC, chạy lại test kiểu dữ liệu (bigint, point, timestamp) trước khi nâng; dự án production vẫn nên ở 0.45.x cho tới bản GA.",
+          "source": {
+            "title": "drizzle-team/drizzle-orm releases",
+            "url": "https://github.com/drizzle-team/drizzle-orm/releases"
+          },
+          "published": "2026-11-20",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "DevOps / Cloud",
+      "items": [
+        {
+          "title": "Alertmanager 0.35.1: tăng idle timeout của HTTP server lên 6 phút",
+          "summary": "Server Alertmanager trước đây đóng kết nối nhàn rỗi sau 90 giây, trong khi Prometheus giữ kết nối tới 5 phút, nên Prometheus có thể gửi alert vào một kết nối đã bị đóng và POST thất bại. Bản vá đặt idle timeout phía server dài hơn phía client.",
+          "apply": "Quy tắc chung cho mọi cặp client và server có keep-alive (kể cả sau load balancer): idle timeout của server phải dài hơn của client, nếu không sẽ gặp lỗi lẻ tẻ rất khó tái hiện.",
+          "source": {
+            "title": "prometheus/alertmanager releases",
+            "url": "https://github.com/prometheus/alertmanager/releases"
+          },
+          "published": "2026-11-24",
+          "kind": "tin"
+        },
+        {
+          "title": "OpenTelemetry Collector Contrib v0.166.0: loạt breaking change ở exporter và receiver",
+          "summary": "Supervisor bỏ hẳn tuỳ chọn reports_remote_config (config cũ sẽ không load được), Elasticsearch exporter đổi mặc định retry, Prometheus exporter không tắt được DisableAddMetricSuffixes nữa, receiver Prometheus Remote Write mặc định dùng Snappy và SQL Query receiver tăng chu kỳ scrape mặc định từ 10 lên 60 giây. Nhiều component giờ che mật khẩu, secret khi in config.",
+          "apply": "Trước khi nâng, grep config tìm reports_remote_config và retry_on_status, và đặt collection_interval cho sqlquery receiver một cách tường minh nếu dashboard đang dựa vào chu kỳ 10 giây.",
+          "source": {
+            "title": "opentelemetry-collector-contrib releases",
+            "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/releases"
+          },
+          "published": "2026-11-24",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "AI Engineering thực chiến",
+      "items": [
+        {
+          "title": "Claude Code v2.1.332: MCP server cung cấp được skill, thêm hook chặn lệnh shell trong skill",
+          "summary": "Ở bản beta này, skill do MCP server cung cấp hiện trong menu / dưới dạng server:skill, nghĩa là một MCP server có thể phân phối cả tool lẫn quy trình làm việc. Hook mới PreSkillShellCommand cho phép từ chối lệnh shell nằm sẵn trong skill hoặc command ngay lúc nạp. Bản 2.1.331 trước đó cũng báo từ 30/11 các marketplace plugin khai báo trong extraKnownMarketplaces được quản lý sẽ tự cập nhật theo mặc định.",
+          "apply": "Nếu team phân phối skill nội bộ qua plugin marketplace, quyết định ngay có muốn tự cập nhật không (đặt autoUpdate: false nếu cần kiểm soát phiên bản), và cân nhắc dùng PreSkillShellCommand làm lớp chặn cho skill lấy từ bên ngoài.",
+          "source": {
+            "title": "anthropics/claude-code releases",
+            "url": "https://github.com/anthropics/claude-code/releases"
+          },
+          "published": "2026-11-25",
+          "kind": "tin"
+        },
+        {
+          "title": "OpenAI Agents SDK 0.26.0: sandbox Docker cấm mount bên trong container",
+          "summary": "Bản ổn định mới từ chối mount storage bên trong container, nên người dùng phải chuyển sang DockerVolumeMountStrategy và mở session mới; TraceProvider tự viết phải cài is_disabled() để không mất trace phía server, và ảnh cục bộ trong Codex tool cần tham chiếu có tên. Song song đó nhánh 1.0.0-alpha.2 thêm ResumableSession để tiếp tục hội thoại và các lượt chờ duyệt giữa nhiều worker.",
+          "apply": "Nếu agent của bạn chạy code trong sandbox Docker, kiểm tra cách mount volume trước khi nâng lên 0.26 để tránh session cũ hỏng giữa chừng.",
+          "source": {
+            "title": "openai/openai-agents-python releases",
+            "url": "https://github.com/openai/openai-agents-python/releases"
+          },
+          "published": "2026-11-24",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "System Design & Architecture",
+      "items": [
+        {
+          "title": "LinkedIn chuyển Spark và Flink sang remote shuffle service Apache Celeborn",
+          "summary": "Thay cho Magnet (push-based shuffle do chính LinkedIn làm), họ dùng Celeborn làm dịch vụ shuffle dùng chung cho phần lớn workload Spark và Flink. Theo InfoQ, shuffle fetch failure giảm từ khoảng 750 xuống 20 mỗi ngày, chi phí compute giảm 10%, runtime nhanh hơn 14%, và đặt dữ liệu shuffle trên NVMe giảm 40% thời gian shuffle. Bài học kiến trúc: tách trạng thái trung gian khỏi executor dễ chết giúp retry rẻ hơn hẳn.",
+          "apply": "Nếu job Spark của bạn hay chết ở stage shuffle hoặc bạn muốn chạy executor trên spot instance, remote shuffle service là hướng đáng thử trước khi tăng tài nguyên.",
+          "source": {
+            "title": "InfoQ: LinkedIn Cuts Daily Spark Shuffle Fetch Failures with Apache Celeborn",
+            "url": "https://infoq.com/news/2026/11/linkedin-celeborn-remote-shuffle"
+          },
+          "published": "2026-11",
+          "kind": "tin"
+        },
+        {
+          "title": "The Chubby lock service for loosely-coupled distributed systems (Mike Burrows, OSDI 2006)",
+          "summary": "Paper kinh điển của Google về dịch vụ khoá và lưu metadata nhỏ dựa trên Paxos, dùng cho bầu leader trong GFS và Bigtable. Điểm đáng đọc là các lựa chọn thực dụng: ưu tiên tính sẵn sàng và dễ dùng hơn hiệu năng, khoá thô (coarse-grained) giữ hàng giờ thay vì từng giao dịch, và cache phía client có invalidation.",
+          "apply": "Đọc trước khi dựng leader election trên etcd, ZooKeeper hay Consul để hiểu vì sao cần sequencer hay fencing token đi kèm khoá.",
+          "source": {
+            "title": "The Chubby lock service for loosely-coupled distributed systems",
+            "url": "https://research.google/pubs/the-chubby-lock-service-for-loosely-coupled-distributed-systems/"
+          },
+          "published": "2006-11",
+          "kind": "bài đọc"
+        }
+      ]
+    },
+    {
+      "title": "Open Source & công cụ mới",
+      "items": [
+        {
+          "title": "NetBird 0.84.0: vá lỗi drop rule có thể mở port container, thêm VNC tích hợp",
+          "summary": "Bản ổn định sửa lỗi trên Linux khiến một ACL drop rule của peer có thể vô tình mở port của container đã publish (drop rule giờ áp ở prerouting), không còn gửi peer hết hạn đăng nhập cho peer khác, và dọn lại CLI với một số flag bị chuyển hoặc bỏ. Tính năng mới tuỳ chọn: VNC server nhúng để điều khiển màn hình peer từ Dashboard và xác thực peer với Signal, Relay bằng token do Management ký.",
+          "apply": "Nếu home lab dùng NetBird làm VPN mesh, nâng lên 0.84, rà lại ACL trên các máy chạy Docker có publish port, và kiểm tra script dùng --admin-url hay biến môi trường.",
+          "source": {
+            "title": "netbirdio/netbird releases",
+            "url": "https://github.com/netbirdio/netbird/releases"
+          },
+          "published": "2026-11-27",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "Career & kỹ năng mềm",
+      "items": [
+        {
+          "title": "Blameless PostMortems and a Just Culture (John Allspaw, Etsy)",
+          "summary": "Bài nền tảng về cách viết postmortem không đổ lỗi: người trong cuộc được kể chi tiết họ đã thấy gì, nghĩ gì và làm gì mà không sợ bị phạt, vì chỉ khi đó tổ chức mới biết sự thật về cách hệ thống hỏng. Allspaw lập luận phạt người làm sai chỉ khiến lần sau mọi người giấu thông tin.",
+          "apply": "Ở buổi postmortem tới, thay câu hỏi tại sao bạn làm vậy bằng lúc đó bạn thấy thông tin gì, và ghi hành động khắc phục vào hệ thống (alert, guardrail, runbook) thay vì vào con người.",
+          "source": {
+            "title": "Blameless PostMortems and a Just Culture",
+            "url": "https://www.etsy.com/codeascraft/blameless-postmortems"
+          },
+          "published": "2012-05-22",
+          "kind": "bài đọc"
+        }
+      ]
+    }
+  ],
+  "knowledge": {
+    "title": "N+1 query: một truy vấn danh sách kéo theo N truy vấn con",
+    "body": "N+1 xảy ra khi code lấy một danh sách N bản ghi rồi lặp qua từng bản ghi để truy cập quan hệ, khiến ORM bắn thêm một query cho mỗi phần tử. Với 20 dòng thì không ai thấy, nhưng với 500 dòng và mỗi round-trip 1 ms, endpoint tự nhiên chậm thêm nửa giây và connection pool bị chiếm lâu hơn.\n\nCách sửa có hai hướng: eager load bằng JOIN khi quan hệ là một-một hoặc nhiều-một, hoặc gom thành một query IN (...) khi là một-nhiều để tránh nhân bản dòng. Trong GraphQL, pattern DataLoader làm đúng việc gom này theo từng tick.\n\nĐể phát hiện sớm, đếm số query trên mỗi request trong log hoặc trace và viết test khẳng định số query không tăng theo kích thước dữ liệu; nhiều ORM có chế độ cảnh báo hoặc cấm lazy load (ví dụ raiseload trong SQLAlchemy, strict_loading trong Rails).",
+    "example": "# SQLAlchemy 2.x\n# N+1: mỗi order.items là một query riêng\norders = session.scalars(select(Order).limit(500)).all()\nfor o in orders:\n    total = sum(i.price for i in o.items)\n\n# Sửa: 2 query tổng cộng (orders + một SELECT ... WHERE order_id IN (...))\norders = session.scalars(\n    select(Order).options(selectinload(Order.items)).limit(500)\n).all()"
+  },
+  "sources": [
+    {
+      "title": "laravel/framework releases",
+      "url": "https://github.com/laravel/framework/releases"
+    },
+    {
+      "title": "drizzle-team/drizzle-orm releases",
+      "url": "https://github.com/drizzle-team/drizzle-orm/releases"
+    },
+    {
+      "title": "prometheus/alertmanager releases",
+      "url": "https://github.com/prometheus/alertmanager/releases"
+    },
+    {
+      "title": "opentelemetry-collector-contrib releases",
+      "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/releases"
+    },
+    {
+      "title": "anthropics/claude-code releases",
+      "url": "https://github.com/anthropics/claude-code/releases"
+    },
+    {
+      "title": "openai/openai-agents-python releases",
+      "url": "https://github.com/openai/openai-agents-python/releases"
+    },
+    {
+      "title": "InfoQ: LinkedIn Cuts Daily Spark Shuffle Fetch Failures with Apache Celeborn",
+      "url": "https://infoq.com/news/2026/11/linkedin-celeborn-remote-shuffle"
+    },
+    {
+      "title": "The Chubby lock service for loosely-coupled distributed systems",
+      "url": "https://research.google/pubs/the-chubby-lock-service-for-loosely-coupled-distributed-systems/"
+    },
+    {
+      "title": "netbirdio/netbird releases",
+      "url": "https://github.com/netbirdio/netbird/releases"
+    },
+    {
+      "title": "Blameless PostMortems and a Just Culture",
+      "url": "https://www.etsy.com/codeascraft/blameless-postmortems"
+    }
+  ],
+  "generated_at": "2026-11-30T01:26:28Z"
+}
