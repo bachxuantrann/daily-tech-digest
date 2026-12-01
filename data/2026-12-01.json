@@ -1,0 +1,243 @@
+{
+  "date": "2026-12-01",
+  "summary": "PHP 8.6 bật session an toàn mặc định, Claude API ngừng Sonnet 4.5 và fast mode trên Opus 4.8, Docker Compose 5.8 có scheduled job, Crossplane 2.5 kèm loạt bản vá bảo mật.",
+  "sections": [
+    {
+      "title": "Backend",
+      "items": [
+        {
+          "title": "PHP 8.6.0 GA: partial function application, Io\\Poll và session an toàn hơn mặc định",
+          "summary": "PHP 8.6 thêm partial function application, hàm clamp(), lớp Time\\Duration, giá trị mặc định cho thuộc tính readonly và API polling mới trong namespace Io\\Poll (dùng epoll/kqueue tuỳ nền tảng); Sodium có thêm ML-KEM-768 cho mã hoá hậu lượng tử. Thay đổi dễ gây vỡ nhất: session.use_strict_mode và session.cookie_httponly giờ bật sẵn, session.cookie_samesite mặc định Lax. Cùng đợt có bản vá 8.5.13, 8.4.28, 8.3.37, 8.2.36.",
+          "source": {
+            "title": "php/php-src UPGRADING (php-8.6.0)",
+            "url": "https://github.com/php/php-src/blob/php-8.6.0/UPGRADING"
+          },
+          "published": "2026-11-19",
+          "kind": "tin",
+          "apply": "Trước khi nâng, kiểm tra các luồng cần cookie session đi kèm request cross-site (SSO, callback thanh toán POST từ domain khác): chúng cần SameSite=None cùng cookie_secure=1, và custom session handler phải tự validate ID."
+        },
+        {
+          "title": "Node.js 26.14.0 và 24.23.0 LTS: subprocess.timedOut, fs.mkstemp, Buffer.stringLength",
+          "summary": "Ngày 30/11 hai nhánh LTS nhận bản minor: 26.14.0 đưa về subprocess.timedOut cho child_process, fs.mkstemp() tạo file tạm an toàn, crc32c trong zlib và thêm tiện ích mock cho test runner; 24.23.0 có Buffer.stringLength(), Buffer.isLatin1 và histogram.diff()/snapshot(), đồng thời process.ref/unref hết experimental. Đây là cách các tính năng của nhánh 27 alpha đến tay người chạy LTS.",
+          "source": {
+            "title": "nodejs/node releases",
+            "url": "https://github.com/nodejs/node/releases"
+          },
+          "published": "2026-11-30",
+          "kind": "tin",
+          "apply": "Nếu đang tự kiểm tra timeout của lệnh con bằng cách bắt signal, chuyển sang đọc subprocess.timedOut cho rõ ràng; nhớ rằng bản vá bảo mật gần nhất là 26.13.1/24.22.3 (11/11), nên đừng bỏ qua nếu còn ở bản cũ hơn."
+        }
+      ]
+    },
+    {
+      "title": "DevOps / Cloud",
+      "items": [
+        {
+          "title": "Docker Compose 5.8: khai báo scheduled job ngay trong compose file",
+          "summary": "Compose 5.8.0 thêm phần tử cấp cao jobs: để định nghĩa tác vụ chạy theo lịch hoặc chạy tay; job thủ công dùng được với mọi engine, còn lập lịch cần Docker Engine 29.10+ có bật jobs extension. Bản 5.8.1 (27/11) sửa --wait để chờ đủ mọi replica và cho hook pre_stop chạy trước khi container bị dừng.",
+          "source": {
+            "title": "docker/compose releases",
+            "url": "https://github.com/docker/compose/releases"
+          },
+          "published": "2026-11-17",
+          "kind": "tin",
+          "apply": "Trên home lab hay server nhỏ, có thể gom các cron job backup, dọn dẹp vào cùng compose file với service thay vì crontab rời rạc trên host; với production vẫn nên cân nhắc nơi quan sát được lịch sử chạy và cảnh báo khi job lỗi."
+        },
+        {
+          "title": "Crossplane 2.5.0 kèm loạt bản vá bảo mật; nhánh 1.20 hết vòng đời",
+          "summary": "Ngày 24/11, Crossplane ra 2.5.0 với các tính năng alpha: function quyết định thứ tự xoá tài nguyên con, tham chiếu function bằng OCI digest để mỗi CompositionRevision ghim phiên bản, và dọn CompositionRevision không dùng. Cùng lúc 2.4.4 và 2.3.8 chặn XR namespaced tạo tài nguyên cluster-scoped và thu hẹp quyền ServiceAccount của provider; 1.20.15 là bản cuối của nhánh 1.20.",
+          "source": {
+            "title": "crossplane/crossplane releases",
+            "url": "https://github.com/crossplane/crossplane/releases"
+          },
+          "published": "2026-11-24",
+          "kind": "tin",
+          "apply": "Nếu cluster còn chạy Crossplane 1.x, đây là lúc lên kế hoạch nâng cấp; ngay cả trên 2.x, hãy nâng bản vá vì lỗi phạm vi XR có thể cho người dùng một namespace tạo tài nguyên toàn cluster."
+        }
+      ]
+    },
+    {
+      "title": "AI Engineering thực chiến",
+      "items": [
+        {
+          "title": "Claude API: Sonnet 4.5 chính thức ngừng, fast mode bị gỡ khỏi Opus 4.8",
+          "summary": "Từ 30/11, gọi claude-sonnet-4-5 sẽ trả lỗi; Anthropic khuyến nghị chuyển sang Sonnet 5.5. Request tới claude-opus-4-8 kèm speed: \"fast\" cũng bắt đầu lỗi, agent trên Claude Managed Agents đang đặt fast cho Opus 4.8 phải tạo phiên bản mới bỏ trường speed hoặc chuyển sang Opus 5.5.",
+          "source": {
+            "title": "Claude API release notes",
+            "url": "https://platform.claude.com/docs/en/release-notes/api"
+          },
+          "published": "2026-11-30",
+          "kind": "tin",
+          "apply": "Grep cấu hình và biến môi trường tìm model ID cố định cùng tham số speed, và nên có một test smoke gọi thật từng model trong CI để phát hiện model bị khai tử trước khi người dùng gặp."
+        },
+        {
+          "title": "LiteLLM 1.111.1 và 1.108.21 LTS: request lỗi không còn bị ghi thành dòng chi phí 0",
+          "summary": "Các bản 27–29/11 sửa việc request thất bại bị ghi vào spend log và thống kê hằng ngày như request có chi phí 0, làm lệch số liệu dùng để tính tiền theo team hoặc key. 1.108.20 LTS cũng sửa lỗi 400 khi tool_call_id không phải chuỗi với Anthropic và stream /v1/responses bị huỷ vẫn tính tiền sai.",
+          "source": {
+            "title": "BerriAI/litellm releases",
+            "url": "https://github.com/BerriAI/litellm/releases"
+          },
+          "published": "2026-11-29",
+          "kind": "tin",
+          "apply": "Nếu dùng LiteLLM làm gateway để chia chi phí LLM cho các team, nâng bản rồi đối chiếu lại báo cáo tháng 11; đừng tin số request hay chi phí trung bình mỗi request trước khi bản vá được áp."
+        },
+        {
+          "title": "LangGraph 1.2.23 và 1.2.24: tool call gửi qua Send nhận đúng state",
+          "summary": "Bản 19/11 sửa việc tool call được phân phối bằng Send không nhận cùng state như khi gọi qua edge thường, và langgraph-prebuilt 1.1.3 cho phép state override từ wrap_tool_call đi tới tool. Bản 1.2.24 (20/11) sửa reducer xử lý REMOVE_ALL_MESSAGES và checkpoint None.",
+          "source": {
+            "title": "langchain-ai/langgraph releases",
+            "url": "https://github.com/langchain-ai/langgraph/releases"
+          },
+          "published": "2026-11-19",
+          "kind": "tin",
+          "apply": "Nếu graph của bạn fan-out tool bằng Send (map-reduce) và từng thấy tool đọc state cũ, nâng bản và chạy lại bộ eval của luồng đó."
+        }
+      ]
+    },
+    {
+      "title": "System Design & Architecture",
+      "items": [
+        {
+          "title": "Snap tự động scale 800 cluster Valkey phục vụ hơn 250 triệu QPS (QCon SF 2026)",
+          "summary": "Talk tại QCon San Francisco (16–18/11) mô tả nền tảng autoscaling cho khoảng 20.000 instance Valkey và Memorystore trên AWS lẫn GCP, không cần kỹ sư can thiệp. Điểm then chốt: resize một datastore phân vùng là di chuyển quyền sở hữu dải key giữa các node trong khi vẫn phục vụ traffic, nên một engine quyết định duy nhất kết hợp scale phản ứng, pre-scale theo lịch và circuit breaker khẩn cấp với các luật an toàn.",
+          "source": {
+            "title": "QCon SF 2026: Autoscaling 800 Valkey Clusters",
+            "url": "https://qconsf.com/presentation/nov2026/autoscaling-800-valkey-clusters-distributed-systems-lessons-scaling-stateful"
+          },
+          "published": "2026-11",
+          "kind": "tin",
+          "apply": "Khi thiết kế autoscaling cho thứ có trạng thái (cache, Kafka, DB shard), tách rõ tín hiệu kích hoạt, giới hạn tốc độ di chuyển dữ liệu và một công tắc dừng khẩn cấp; đừng dùng nguyên logic HPA vốn viết cho service không trạng thái."
+        },
+        {
+          "title": "Trích đoạn DDIA bản 2 về khả năng mở rộng (Kleppmann và Riccomini)",
+          "summary": "Đoạn trích chương về scalability của Designing Data-Intensive Applications ấn bản 2 nhắc lại trade-off gốc: phân tán dữ liệu kéo theo sharding tường minh và toàn bộ độ phức tạp của hệ phân tán, nên nếu một máy đủ sức thì database một node thường là lựa chọn tốt hơn. Bài cũng phân tích cách mô tả tải và hiệu năng trước khi bàn đến scale.",
+          "source": {
+            "title": "DDIA 2nd Edition excerpt on scalability (ScyllaDB)",
+            "url": "https://www.scylladb.com/2026/08/04/ddia-2nd-edition-excerpt-on-scalability/"
+          },
+          "published": "2026-08-04",
+          "kind": "bài đọc",
+          "apply": "Trước khi đề xuất sharding trong ADR, ghi rõ con số tải hiện tại, giới hạn của một node lớn nhất có thể thuê và thời điểm dự kiến chạm ngưỡng."
+        },
+        {
+          "title": "Deterministic Simulation Testing là gì và vì sao các team database dùng nó (Phil Eaton)",
+          "summary": "Bài giải thích cách chạy hệ phân tán trong môi trường giả lập tất định: thời gian, mạng, I/O và thứ tự lập lịch đều do một seed điều khiển, nên mọi lỗi tìm được bằng fault injection đều phát lại được y hệt. Đây là kỹ thuật FoundationDB, TigerBeetle và nhiều team database dùng để bắt lỗi đồng thuận và lỗi hiếm.",
+          "source": {
+            "title": "What's the big deal about Deterministic Simulation Testing? (Phil Eaton)",
+            "url": "https://notes.eatonphil.com/2024-08-20-deterministic-simulation-testing.html"
+          },
+          "published": "2024-08-20",
+          "kind": "bài đọc",
+          "apply": "Bước đầu khả thi cho service thường: bọc đồng hồ, random và lời gọi mạng sau interface để test có thể tiêm vào, rồi chạy kịch bản lỗi theo seed trong CI."
+        }
+      ]
+    },
+    {
+      "title": "Open Source & công cụ mới",
+      "items": [
+        {
+          "title": "mise 2026.11.14 đến 2026.11.16: cache task có sandbox, bỏ backend ubi",
+          "summary": "Trong một tuần, mise thêm tuỳ chọn thử nghiệm cache.sandbox (chỉ Linux) chặn task đọc ghi ngoài phạm vi đã khai báo cho cache, gỡ backend ubi: trong đợt siết bảo mật, và mở rộng mise bootstrap cho quản lý cả fleet máy với chế độ pull có ký, apply song song và biến [env] mã hoá bằng age.",
+          "source": {
+            "title": "jdx/mise releases",
+            "url": "https://github.com/jdx/mise/releases"
+          },
+          "published": "2026-11-30",
+          "kind": "tin",
+          "apply": "Nếu dùng mise để ghim phiên bản tool trong CI, đọc mục breaking change trước khi nâng và thay mọi tool cài qua ubi: bằng backend khác (aqua hoặc github)."
+        },
+        {
+          "title": "Plannotator: review và chú thích plan, diff của coding agent ngay trên trình duyệt",
+          "summary": "Repo đứng đầu trending tuần này: khi agent đề xuất plan hay hoàn thành thay đổi, Plannotator mở nội dung trên trình duyệt cục bộ để bạn đánh dấu, bình luận rồi gửi phản hồi ngược cho agent; hỗ trợ plan, spec, markdown, diff và PR. Chạy được với Claude Code, Codex, Gemini CLI, OpenCode, Copilot CLI và nhiều agent khác, giấy phép Apache 2.0 hoặc MIT.",
+          "source": {
+            "title": "backnotprop/plannotator",
+            "url": "https://github.com/backnotprop/plannotator"
+          },
+          "published": "2026-11",
+          "kind": "tin",
+          "apply": "Thử cho các thay đổi lớn mà bạn muốn duyệt plan trước khi agent viết code; với máy công ty, đọc script cài đặt trước khi chạy lệnh curl | bash."
+        }
+      ]
+    },
+    {
+      "title": "Career & kỹ năng mềm",
+      "items": [
+        {
+          "title": "Design Docs at Google (Malte Ubl)",
+          "summary": "Bài viết rõ ràng nhất về văn hoá design doc: tài liệu dùng để chốt trade-off và đạt đồng thuận sớm khi thay đổi còn rẻ, chứ không phải bản hướng dẫn triển khai. Tác giả mô tả cấu trúc thường gặp (bối cảnh, mục tiêu và phi mục tiêu, phương án thay thế, ràng buộc) và cả lúc không nên viết doc vì chi phí lớn hơn lợi ích.",
+          "source": {
+            "title": "Design Docs at Google (Malte Ubl)",
+            "url": "https://www.industrialempathy.com/posts/design-docs-at-google/"
+          },
+          "published": "2020-07",
+          "kind": "bài đọc",
+          "apply": "Lần tới viết doc, dành nhiều chỗ nhất cho mục phương án đã loại và lý do loại; đó là phần reviewer cần và cũng là phần người đọc sau một năm cần nhất."
+        }
+      ]
+    }
+  ],
+  "knowledge": {
+    "title": "SLO, error budget và cảnh báo theo burn rate",
+    "body": "SLO là mục tiêu độ tin cậy đo từ phía người dùng, ví dụ 99,9% request thành công trong 30 ngày; phần còn lại (0,1%, tức khoảng 43 phút lỗi toàn phần mỗi tháng) là error budget. Budget biến tranh luận \"ổn định hay tính năng\" thành con số: còn budget thì cứ ship, cháy hết thì ưu tiên sửa độ tin cậy.\n\nThay vì cảnh báo khi tỉ lệ lỗi vượt một ngưỡng tĩnh, hãy cảnh báo theo burn rate: tốc độ tiêu budget so với mức đều. Burn rate 14,4 trong 1 giờ nghĩa là cứ đà này 2% budget tháng đã mất, đáng gọi người dậy; burn rate 6 trong 6 giờ bắt được sự cố âm ỉ.\n\nKết hợp cửa sổ dài với một cửa sổ ngắn (khoảng 1/12 cửa sổ dài) để cảnh báo tắt nhanh khi sự cố đã hết, tránh báo động kéo dài vô ích. Cách này cho ít cảnh báo giả hơn hẳn so với ngưỡng tĩnh mà vẫn không bỏ sót sự cố lớn.",
+    "example": "# Prometheus: SLO 99.9% => budget = 0.001\n- alert: CheckoutErrorBudgetFastBurn\n  expr: |\n    (sum(rate(http_requests_total{job=\"checkout\",code=~\"5..\"}[1h]))\n      / sum(rate(http_requests_total{job=\"checkout\"}[1h]))) > (14.4 * 0.001)\n    and\n    (sum(rate(http_requests_total{job=\"checkout\",code=~\"5..\"}[5m]))\n      / sum(rate(http_requests_total{job=\"checkout\"}[5m]))) > (14.4 * 0.001)\n  labels:\n    severity: page"
+  },
+  "sources": [
+    {
+      "title": "php/php-src UPGRADING (php-8.6.0)",
+      "url": "https://github.com/php/php-src/blob/php-8.6.0/UPGRADING"
+    },
+    {
+      "title": "nodejs/node releases",
+      "url": "https://github.com/nodejs/node/releases"
+    },
+    {
+      "title": "docker/compose releases",
+      "url": "https://github.com/docker/compose/releases"
+    },
+    {
+      "title": "crossplane/crossplane releases",
+      "url": "https://github.com/crossplane/crossplane/releases"
+    },
+    {
+      "title": "Claude API release notes",
+      "url": "https://platform.claude.com/docs/en/release-notes/api"
+    },
+    {
+      "title": "BerriAI/litellm releases",
+      "url": "https://github.com/BerriAI/litellm/releases"
+    },
+    {
+      "title": "langchain-ai/langgraph releases",
+      "url": "https://github.com/langchain-ai/langgraph/releases"
+    },
+    {
+      "title": "QCon SF 2026: Autoscaling 800 Valkey Clusters",
+      "url": "https://qconsf.com/presentation/nov2026/autoscaling-800-valkey-clusters-distributed-systems-lessons-scaling-stateful"
+    },
+    {
+      "title": "DDIA 2nd Edition excerpt on scalability (ScyllaDB)",
+      "url": "https://www.scylladb.com/2026/08/04/ddia-2nd-edition-excerpt-on-scalability/"
+    },
+    {
+      "title": "What's the big deal about Deterministic Simulation Testing? (Phil Eaton)",
+      "url": "https://notes.eatonphil.com/2024-08-20-deterministic-simulation-testing.html"
+    },
+    {
+      "title": "jdx/mise releases",
+      "url": "https://github.com/jdx/mise/releases"
+    },
+    {
+      "title": "backnotprop/plannotator",
+      "url": "https://github.com/backnotprop/plannotator"
+    },
+    {
+      "title": "Design Docs at Google (Malte Ubl)",
+      "url": "https://www.industrialempathy.com/posts/design-docs-at-google/"
+    },
+    {
+      "title": "Google SRE Workbook: Alerting on SLOs",
+      "url": "https://sre.google/workbook/alerting-on-slos/"
+    }
+  ],
+  "generated_at": "2026-12-01T01:27:38Z"
+}
