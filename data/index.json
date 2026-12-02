@@ -1,5 +1,6 @@
 {
   "dates": [
+    "2026-12-02",
     "2026-12-01",
     "2026-11-30",
     "2026-11-29",
@@ -48,6 +49,7 @@
     "2026-10-17"
   ],
   "summaries": {
+    "2026-12-02": "re:Invent 2026: Athena chạy trên DuckDB (preview), EKS cấp danh tính riêng cho từng agent, AWS ra model open-weights Ergo cho coding agent; Uber chia sẻ cách eval 1 triệu lượt gọi agent skill mỗi tháng.",
     "2026-12-01": "PHP 8.6 bật session an toàn mặc định, Claude API ngừng Sonnet 4.5 và fast mode trên Opus 4.8, Docker Compose 5.8 có scheduled job, Crossplane 2.5 kèm loạt bản vá bảo mật.",
     "2026-11-30": "LinkedIn giảm shuffle fetch failure từ 750 xuống 20 mỗi ngày nhờ Celeborn, Alertmanager 0.35.1 sửa lệch idle timeout với Prometheus, NetBird 0.84 vá lỗi ACL có thể mở port container.",
     "2026-11-29": "Confluent kể lại chuyện dùng agent dịch Kafka client sang Rust phải làm lại từ đầu; RabbitMQ 4.4.1 siết HTTP API; CloudNativePG 1.31 RC1 hỗ trợ PostgreSQL 19 kèm loạt breaking change.",

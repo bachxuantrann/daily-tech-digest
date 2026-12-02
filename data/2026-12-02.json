@@ -1,0 +1,236 @@
+{
+  "date": "2026-12-02",
+  "summary": "re:Invent 2026: Athena chạy trên DuckDB (preview), EKS cấp danh tính riêng cho từng agent, AWS ra model open-weights Ergo cho coding agent; Uber chia sẻ cách eval 1 triệu lượt gọi agent skill mỗi tháng.",
+  "sections": [
+    {
+      "title": "Backend",
+      "items": [
+        {
+          "title": "Amazon Athena chạy trên DuckDB (preview), hỗ trợ Iceberg v3",
+          "summary": "AWS công bố engine mới cho Athena dựa trên DuckDB, tự báo nhanh tới 2 lần so với engine v3 và rẻ hơn tới 50% với truy vấn từ 100 GB trở lên. Kèm một extension DuckDB mã nguồn mở để viết SQL trên laptop rồi đẩy cùng truy vấn lên Athena; DuckDB cũng sẽ vào EMR và Redshift trong 2027.",
+          "apply": "Nếu đang có pipeline Athena trên Iceberg, chọn vài truy vấn nặng chạy thử trên engine preview để tự đo chi phí, đừng dựa vào số liệu của AWS.",
+          "source": {
+            "title": "Amazon Athena powered by DuckDB, now available in preview",
+            "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-athena-now-powered-by-duckdb/"
+          },
+          "published": "2026-12-01",
+          "kind": "tin"
+        },
+        {
+          "title": "Bun 1.4.5: bản phát hành bảo mật cho HTTP/3, TLS, DNS",
+          "summary": "Bản này chủ yếu nâng các thư viện native bên dưới (lsquic, c-ares, SQLite, llhttp, BoringSSL), ảnh hưởng tới HTTP/3, TLS, phân giải DNS, Zstandard và các module tương thích Node.js liên quan.",
+          "apply": "Service chạy Bun trong production nên nâng lên 1.4.5 và build lại image, vì lỗi nằm ở tầng thư viện chứ không phải code ứng dụng.",
+          "source": {
+            "title": "Bun v1.4.5",
+            "url": "https://bun.com/blog/bun-v1.4.5"
+          },
+          "published": "2026-11-19",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "DevOps / Cloud",
+      "items": [
+        {
+          "title": "EKS Pod Identity cấp danh tính SPIFFE riêng cho từng agent và workload (preview)",
+          "summary": "Ngoài IAM role của pod, mỗi agent hoặc workload giờ có một danh tính kiểm chứng được theo chuẩn SPIFFE, chỉ được cấp sau khi EKS xác minh pod yêu cầu. Danh tính này dùng chung với Bedrock AgentCore Runtime và Gateway, miễn phí và có ở gần hết region thương mại; cần add-on Pod Identity Agent v1.5.0-eksbuild.3 trở lên.",
+          "apply": "Nếu nhiều agent đang dùng chung một service account, đây là lúc tách danh tính để audit và phân quyền theo từng agent thay vì theo namespace.",
+          "source": {
+            "title": "Amazon EKS announces support for agent and workload identity (Preview)",
+            "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/eks-supports-iam-for-agents-preview/"
+          },
+          "published": "2026-12-01",
+          "kind": "tin"
+        },
+        {
+          "title": "Lambda durable functions điều phối được Lambda MicroVMs (developer preview)",
+          "summary": "Durable functions giờ quản lý được vòng đời của MicroVM, loại sandbox Firecracker dùng để chạy code của người dùng hoặc code do AI sinh ra. Hiện có cho Durable Execution SDK bản TypeScript và Python.",
+          "apply": "Phù hợp cho luồng kiểu chạy code agent sinh ra theo từng bước có checkpoint; thử trên môi trường dev trước vì vẫn là preview.",
+          "source": {
+            "title": "AWS Lambda now supports orchestrating MicroVMs with Lambda durable functions",
+            "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/lambda-durable-microvm/"
+          },
+          "published": "2026-11-25",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "AI Engineering thực chiến",
+      "items": [
+        {
+          "title": "Amazon Ergo-1.0: model open-weights cho coding agent, chạy trên Bedrock hoặc tự host",
+          "summary": "Model MoE (theo các bài đưa tin: 1,1 nghìn tỉ tham số, 55 tỉ active, context 1M token), giá Bedrock được báo là 1 USD/3 USD mỗi triệu token vào/ra, trọng số tải được trên Hugging Face theo giấy phép riêng của Amazon cho phép dùng thương mại. AWS nói nó chạy được trong Claude Code, Codex, Kiro, OpenCode qua Bedrock; điểm benchmark hiện là số do Amazon tự công bố.",
+          "apply": "Đưa vào bộ eval nội bộ cho các tác vụ coding rẻ (sửa lint, viết test) để so chi phí trên mỗi tác vụ thành công với model đang dùng, đọc kỹ giấy phép trước khi tự host.",
+          "source": {
+            "title": "Amazon Ergo-1.0 model card (Amazon Bedrock)",
+            "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html"
+          },
+          "published": "2026-12-01",
+          "kind": "tin"
+        },
+        {
+          "title": "Uber eval 1 triệu lượt gọi agent skill mỗi tháng như thế nào",
+          "summary": "Uber đi từ 1 lên hơn 5.000 skill trong một năm và đo giá trị bằng cách chạy cùng request có và không có skill rồi cho người chấm mù chọn bản tốt hơn: skill truy vấn warehouse thắng 87%. Một skill tracing giảm 46% chi phí mỗi lần gọi nhờ chuyển việc sang model rẻ hơn; họ cố ý không nhắm tỉ lệ pass 100%.",
+          "apply": "Với skill hay prompt nội bộ, dựng một bài so sánh A/B mù nhỏ (có/không có skill) trước khi đầu tư thêm, thay vì chỉ đếm số lần được gọi.",
+          "source": {
+            "title": "How Uber Evals 1 Million Agent Skill Invocations a Month",
+            "url": "https://www.uber.com/us/en/blog/optimizing-ubers-agent-skills/"
+          },
+          "published": "2026-11-23",
+          "kind": "tin"
+        },
+        {
+          "title": "AWS Context GA: context graph về dữ liệu doanh nghiệp, agent truy cập qua MCP",
+          "summary": "Dịch vụ kết nối Glue Data Catalog, S3, Redshift, SharePoint thành context graph để agent tra cứu qua công cụ MCP; không tính phí tạo và lưu graph cho các nguồn dữ liệu AWS đủ điều kiện. Ontology và một số connector vẫn ở preview, hiện có ở N. Virginia, Oregon và Ireland.",
+          "apply": "Nếu đang tự viết lớp metadata cho agent text-to-SQL, so sánh với dịch vụ này trước khi đầu tư tiếp.",
+          "source": {
+            "title": "AWS Context is now generally available",
+            "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-context-is-now-generally-available/"
+          },
+          "published": "2026-12-01",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "System Design & Architecture",
+      "items": [
+        {
+          "title": "Cloudflare Spend Management: pipeline metering biến usage thành quyết định chặn ở runtime",
+          "summary": "Bài mô tả cách Cloudflare gom sự kiện usage gần nguồn qua pipeline hai tầng (rút về cửa sổ một phút rồi tổng hợp), để engine chỉ làm việc với số cộng dồn khi quyết định chặn Workers và Durable Objects vượt hạn mức. Tài liệu nói rõ sự kiện chạm ngưỡng không đảm bảo việc chặn hay gửi email đã thành công, tức đây là hệ thống gần đúng có độ trễ.",
+          "apply": "Khi tự làm quota hay billing cap, thiết kế từ đầu cho việc vượt ngưỡng một chút do độ trễ tổng hợp, và ghi rõ biên sai số đó với người dùng.",
+          "source": {
+            "title": "Introducing Spend Management: Spending limits and alerts for Cloudflare",
+            "url": "https://blog.cloudflare.com/spend-management/"
+          },
+          "published": "2026-11-13",
+          "kind": "bài đọc"
+        },
+        {
+          "title": "Avoiding fallback in distributed systems (Amazon Builders' Library)",
+          "summary": "Jacob Gabrielson giải thích vì sao Amazon tránh logic fallback trong hệ thống phân tán thời gian thực: đường fallback hiếm khi chạy nên khó test, và thường kích hoạt đúng lúc hệ thống đang yếu nhất, dễ biến sự cố nhỏ thành lớn. Họ chuộng làm đường chính đủ tin cậy, hoặc cho đường dự phòng chạy thường xuyên để nó luôn được kiểm chứng.",
+          "apply": "Rà các nhánh fallback trong service của bạn: nhánh nào chưa từng chạy ở production thì hoặc xoá, hoặc tìm cách để nó chạy định kỳ.",
+          "source": {
+            "title": "Avoiding fallback in distributed systems",
+            "url": "https://aws.amazon.com/builders-library/avoiding-fallback-in-distributed-systems"
+          },
+          "published": "2019-12",
+          "kind": "bài đọc"
+        }
+      ]
+    },
+    {
+      "title": "Open Source & công cụ mới",
+      "items": [
+        {
+          "title": "Crush v0.103.0: chế độ client/server sẵn sàng dùng, kèm bản vá lộ API key",
+          "summary": "Coding agent chạy trong terminal của Charm cho phép tách TUI khỏi server (bật bằng tuỳ chọn experimental trong crushrc), host có thể đổi theme và báo ngữ cảnh đang mở. Bản này sửa lỗi server trả toàn bộ biến môi trường của workspace, gồm cả API key và token, cho bất kỳ client nào liệt kê workspace.",
+          "apply": "Ai đã thử chế độ client/server trên home lab nên nâng ngay và đổi các key đã từng nạp vào workspace.",
+          "source": {
+            "title": "Releases · charmbracelet/crush",
+            "url": "https://github.com/charmbracelet/crush/releases"
+          },
+          "published": "2026-11-26",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "Career & kỹ năng mềm",
+      "items": [
+        {
+          "title": "Shipping 100+ PRs to production in a week (Will Larson)",
+          "summary": "Larson kể cách đẩy được hơn 100 PR lên production trong một tuần với khoảng nửa thời gian dành cho code, bằng cách lần lượt gỡ từng nút thắt trong mô hình throughput, phần lớn qua harness agent. Ông nhấn mạnh số PR chỉ là câu hỏi, không phải câu trả lời, và review đang thành nút thắt mới.",
+          "apply": "Với vai trò tech lead, đo thời gian chờ review và deploy của team trước khi đẩy thêm agent sinh code, vì đó mới là chỗ nghẽn.",
+          "source": {
+            "title": "Shipping 100+ PRs to production in a week",
+            "url": "https://lethain.com/passing-100-prs-in-a-week/"
+          },
+          "published": "2026-11-22",
+          "kind": "tin"
+        },
+        {
+          "title": "Why Engineering Needs a Technical Leadership Path (mabl)",
+          "summary": "Bài lập luận cần nhánh thăng tiến kỹ thuật song song với quản lý, và cho rằng khi làm việc với agent, kỹ năng giao việc và chia nhỏ nhiệm vụ vốn của tech lead nay trở thành kỹ năng của mọi kỹ sư senior.",
+          "apply": "Tập viết task cho agent như viết ticket cho đồng nghiệp mới: rõ mục tiêu, ràng buộc và tiêu chí xong.",
+          "source": {
+            "title": "Why Engineering Needs a Technical Leadership Path",
+            "url": "https://www.mabl.com/blog/technical-leadership-career-path"
+          },
+          "published": "2026-11-23",
+          "kind": "tin"
+        }
+      ]
+    }
+  ],
+  "knowledge": {
+    "title": "Cache penetration và Bloom filter: chặn truy vấn cho key không tồn tại",
+    "body": "Cache penetration xảy ra khi request hỏi những key không hề tồn tại (ID ngẫu nhiên, bot dò quét): cache luôn miss nên mọi request đều xuống database. Khác với cache stampede (nhiều request cùng tính lại một key có thật), ở đây cache không bao giờ giúp được vì không có gì để lưu.\n\nHai cách xử lý phổ biến. Một là cache luôn kết quả rỗng (negative caching) với TTL ngắn, đơn giản nhưng tốn bộ nhớ nếu kẻ tấn công sinh key vô hạn. Hai là đặt Bloom filter chứa toàn bộ key hợp lệ trước cache: nếu filter nói không có thì chắc chắn không có và trả 404 ngay; nếu nói có thì có thể sai (false positive) nên vẫn đi tiếp xuống cache và DB.\n\nBloom filter không xoá phần tử được, nên cần dựng lại định kỳ hoặc dùng Cuckoo filter nếu dữ liệu bị xoá nhiều. Với 10 triệu key và tỉ lệ sai 1%, filter chỉ tốn khoảng 12 MB.",
+    "example": "# Redis Stack (module RedisBloom)\nBF.RESERVE user_ids 0.01 10000000\nBF.ADD user_ids 42\n\n# trong handler\nif not redis.execute_command('BF.EXISTS', 'user_ids', uid):\n    return 404               # chắc chắn không tồn tại\nuser = cache.get(uid) or db.load(uid)\nif user is None:\n    cache.set(uid, NULL_MARKER, ex=60)   # negative cache TTL ngắn"
+  },
+  "sources": [
+    {
+      "title": "Amazon Athena powered by DuckDB, now available in preview",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-athena-now-powered-by-duckdb/"
+    },
+    {
+      "title": "Bun v1.4.5",
+      "url": "https://bun.com/blog/bun-v1.4.5"
+    },
+    {
+      "title": "Amazon EKS announces support for agent and workload identity (Preview)",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/eks-supports-iam-for-agents-preview/"
+    },
+    {
+      "title": "AWS IAM agent and workload identity (Preview) docs",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/agent-workload-identity.html"
+    },
+    {
+      "title": "AWS Lambda now supports orchestrating MicroVMs with Lambda durable functions",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/lambda-durable-microvm/"
+    },
+    {
+      "title": "Amazon Ergo-1.0 model card (Amazon Bedrock)",
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html"
+    },
+    {
+      "title": "Meet Amazon Ergo",
+      "url": "https://aws.amazon.com/products/ergo/"
+    },
+    {
+      "title": "How Uber Evals 1 Million Agent Skill Invocations a Month",
+      "url": "https://www.uber.com/us/en/blog/optimizing-ubers-agent-skills/"
+    },
+    {
+      "title": "AWS Context is now generally available",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-context-is-now-generally-available/"
+    },
+    {
+      "title": "Introducing Spend Management: Spending limits and alerts for Cloudflare",
+      "url": "https://blog.cloudflare.com/spend-management/"
+    },
+    {
+      "title": "Cloudflare Spend Management docs",
+      "url": "https://developers.cloudflare.com/billing/manage/spend-management/"
+    },
+    {
+      "title": "Avoiding fallback in distributed systems",
+      "url": "https://aws.amazon.com/builders-library/avoiding-fallback-in-distributed-systems"
+    },
+    {
+      "title": "Releases · charmbracelet/crush",
+      "url": "https://github.com/charmbracelet/crush/releases"
+    },
+    {
+      "title": "Shipping 100+ PRs to production in a week",
+      "url": "https://lethain.com/passing-100-prs-in-a-week/"
+    },
+    {
+      "title": "Why Engineering Needs a Technical Leadership Path",
+      "url": "https://www.mabl.com/blog/technical-leadership-career-path"
+    }
+  ],
+  "generated_at": "2026-12-02T01:25:41Z"
+}
