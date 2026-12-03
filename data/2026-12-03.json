@@ -1,0 +1,236 @@
+{
+  "date": "2026-12-03",
+  "summary": "Aurora PostgreSQL cho tạo nhánh database copy-on-write trong một phút; Django vá hai lỗi mức cao gồm SQL injection; AWS ra Greenlight chặn hành động sai luật của agent bằng automated reasoning.",
+  "sections": [
+    {
+      "title": "Backend",
+      "items": [
+        {
+          "title": "Aurora PostgreSQL có database branching (preview): bản sao ghi được của production trong khoảng một phút",
+          "summary": "Mỗi nhánh dùng storage copy-on-write, có compute serverless và endpoint riêng, kế thừa mã hoá, IAM, user/role và chính sách dynamic data masking của cluster gốc. Compute về 0 khi rảnh, nhánh tự xoá khi hết TTL, không tính phí branching riêng; preview cho Aurora PostgreSQL 17 trở lên tại Ohio, Frankfurt, Mumbai, điều khiển được qua CLI, SDK và AWS MCP Server.",
+          "apply": "Thử dùng nhánh có TTL ngắn để chạy migration và test tích hợp trong CI trên dữ liệu giống production đã masking, thay cho việc dựng lại DB staging bằng dump.",
+          "source": {
+            "title": "Announcing database branching for Amazon Aurora PostgreSQL (Preview)",
+            "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-postgresql-branching-preview/"
+          },
+          "published": "2026-12-02",
+          "kind": "tin"
+        },
+        {
+          "title": "Django 6.1.4, 6.0.11 và 5.2.20: vá hai lỗi mức cao, trong đó có SQL injection ở lookup range và in",
+          "summary": "Lookup range và in có thể bị chèn SQL khi alias hoặc key transform chứa dấu phần trăm; range giờ bắt buộc đúng hai giá trị vế phải. Lỗi cao còn lại là RasterField (chỉ PostGIS) cho phép GDAL ghi file ra vị trí kẻ tấn công chọn; ngoài ra có XSS ở truncatechars_html và cache poisoning qua đoạn đường dẫn dấu chấm ở build_absolute_uri.",
+          "apply": "Nâng cấp ngay; nếu dùng cache_page hoặc UpdateCacheMiddleware thì xoá cache sau khi nâng vì bản vá không tự vô hiệu các response đã cache.",
+          "source": {
+            "title": "Django 6.1.4 release notes",
+            "url": "https://github.com/django/django/blob/main/docs/releases/6.1.4.txt"
+          },
+          "published": "2026-12-02",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "DevOps / Cloud",
+      "items": [
+        {
+          "title": "Prometheus 3.17.0-rc.0: Remote Write 2.0 chế độ stateless, toán tử bitwise trong PromQL, rate nhanh hơn",
+          "summary": "Bản RC thêm chế độ stateless thử nghiệm cho Remote Write 2.0, hỗ trợ OpenMetrics 2.0 RC khi scrape, và tính rate, increase, resets, changes bằng cửa sổ trượt tăng dần cho nhẹ hơn. Có vài thay đổi hành vi: cờ otlp-deltatocumulative bị deprecate để chuyển sang otlp-native-delta-ingestion, nhãn __type__ và __unit__ bị bỏ khỏi nhãn alert, kèm vá open redirect ở /graph.",
+          "apply": "Nếu đang ingest OTLP delta hoặc dựa vào nhãn __meta_kubernetes_service_loadbalancer_ip, đọc kỹ phần thay đổi hành vi và thử RC trên môi trường phụ trước khi bản chính thức ra.",
+          "source": {
+            "title": "Prometheus releases (v3.17.0-rc.0)",
+            "url": "https://github.com/prometheus/prometheus/releases"
+          },
+          "published": "2026-12-01",
+          "kind": "tin"
+        },
+        {
+          "title": "Grafana 13.3.2 và các nhánh 13.2, 13.1, 13.0, 12.4: bản vá bảo mật đồng loạt",
+          "summary": "Năm bản phát hành cùng ngày vá CVE-2026-107561 và CVE-2026-88960 (các nhánh cũ vá thêm CVE-2026-88943), không có breaking change. Bản 13.3.2 còn giữ nguyên định danh folder cũ khi provisioning tạo folder con.",
+          "apply": "Nhóm tự host Grafana nên nâng lên bản vá mới nhất của nhánh đang chạy thay vì nhảy phiên bản chính, vì cả năm nhánh đều có bản sửa.",
+          "source": {
+            "title": "Grafana releases",
+            "url": "https://github.com/grafana/grafana/releases"
+          },
+          "published": "2026-11-24",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "AI Engineering thực chiến",
+      "items": [
+        {
+          "title": "AWS Greenlight (preview): luật cho agent được kiểm chứng bằng automated reasoning và thực thi bên ngoài agent",
+          "summary": "Doanh nghiệp viết luật bằng ngôn ngữ tự nhiên, Greenlight chuyển thành policy xác định viết bằng Dogwood (mở rộng từ Cedar) và chặn hành động vi phạm trước khi xảy ra; vì enforcement nằm ngoài agent nên prompt injection không thuyết phục được nó. Có sẵn dạng power cho Kiro, plugin cho Claude Code và Codex; chưa có giá và ngày GA.",
+          "apply": "Dù không dùng AWS, áp dụng cùng nguyên tắc: kiểm tra quyền của tool call ở một lớp policy độc lập (Cedar, OPA) thay vì dặn agent tuân thủ trong system prompt.",
+          "source": {
+            "title": "With Greenlight, AWS is using math to keep AI agents from going rogue (GeekWire)",
+            "url": "https://www.geekwire.com/2026/with-greenlight-aws-is-using-math-to-keep-ai-agents-from-going-rogue/"
+          },
+          "published": "2026-12-01",
+          "kind": "tin"
+        },
+        {
+          "title": "Langfuse 4.87 đến 4.92: guardrail GA ở AI Gateway, mã hoá cấp ứng dụng, SCIM",
+          "summary": "Guardrail lên GA, chặn hoặc chỉ ghi log request khi lượt cuối khớp luật, áp được cho cả output JSON và SSE, với provider AWS Bedrock Guardrails, OpenAI Moderation, Lakera Guard. Các bản sau thêm view billable units, xác thực IAM role cho Bedrock, module mã hoá cấp ứng dụng và SCIM group.",
+          "apply": "Nếu đã dùng Langfuse làm gateway, bật guardrail ở chế độ log trước một tuần để đo tỉ lệ khớp sai rồi mới chuyển sang chặn.",
+          "source": {
+            "title": "Langfuse releases",
+            "url": "https://github.com/langfuse/langfuse/releases"
+          },
+          "published": "2026-12-02",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "System Design & Architecture",
+      "items": [
+        {
+          "title": "Aurora data groups (preview): mô hình multi-tenant dùng chung cluster nhưng tách khoá và vòng đời theo tenant",
+          "summary": "Data groups cho đặt nhiều tenant trong một cluster dùng chung, mỗi tenant có KMS key riêng và có thể được restore hoặc di chuyển độc lập. Đây là lời giải ở tầng database cho bài toán kinh điển giữa pool (rẻ, khó cô lập) và silo (cô lập tốt, tốn kém); preview chạy trên PostgreSQL 19 beta trong môi trường RDS Database Preview.",
+          "apply": "Khi thiết kế SaaS, xác định sớm đơn vị cô lập (khoá mã hoá, backup, khả năng dời tenant) vì đó là thứ khó thêm vào sau nhất.",
+          "source": {
+            "title": "Announcing data groups to simplify multi-tenancy in Amazon Aurora (Preview)",
+            "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-aurora-data-groups/"
+          },
+          "published": "2026-12-02",
+          "kind": "tin"
+        },
+        {
+          "title": "Long-horizon agents and durable execution (martinfowler.com)",
+          "summary": "Bài coi agent chạy nhiều ngày như một hệ phân tán: lời gọi ra ngoài thất bại, tiến trình chết khi đang chờ người duyệt. Durable execution (lưu trạng thái tại checkpoint, resume từ bước cuối đã xong) là pattern để phục hồi mà không phải gọi lại tool và đốt lại token.",
+          "apply": "Với agent có bước chờ người hoặc chạy lâu, đặt nó trên workflow engine (Temporal, Step Functions, hoặc Postgres job queue) thay vì một vòng lặp trong bộ nhớ.",
+          "source": {
+            "title": "Long-horizon agents and durable execution",
+            "url": "https://martinfowler.com/articles/durable-execution-agents.html"
+          },
+          "published": "2026-11-10",
+          "kind": "bài đọc"
+        }
+      ]
+    },
+    {
+      "title": "Open Source & công cụ mới",
+      "items": [
+        {
+          "title": "alibaba/open-code-review: CLI review code kết hợp pipeline xác định với LLM agent",
+          "summary": "Phần xác định chọn file, gom file liên quan thành đơn vị review chạy sub-agent cô lập context, khớp rule và kiểm tra lại vị trí dòng của comment; phần agent đọc file, tìm trong codebase. Theo benchmark của dự án, precision cao hơn và dùng khoảng 1/9 token so với Claude Code cùng model nhưng recall thấp hơn; hỗ trợ endpoint tương thích OpenAI/Anthropic, GitHub Actions, GitLab CI, giấy phép Apache-2.0.",
+          "apply": "Cài bằng npm install -g @alibaba-group/open-code-review rồi chạy ocr review --from main trên một nhánh thật trong home lab để so với cách review hiện tại.",
+          "source": {
+            "title": "alibaba/open-code-review",
+            "url": "https://github.com/alibaba/open-code-review"
+          },
+          "published": "2026-12",
+          "kind": "tin"
+        },
+        {
+          "title": "GoogleChrome/modern-web-guidance: bộ skill giúp coding agent dùng API web hiện đại",
+          "summary": "Gói hướng dẫn khoảng 277 tính năng và 209 tình huống thực tế (layout CSS, form, hiệu năng, bảo mật) để agent không sinh code theo kiểu cũ; có lệnh legacy-scan quét codebase tìm pattern lỗi thời. Đang nằm trong nhóm trending tuần này trên GitHub.",
+          "apply": "Chạy npx modern-web-guidance@latest legacy-scan . trên phần frontend nội bộ để có danh sách chỗ nên hiện đại hoá.",
+          "source": {
+            "title": "GoogleChrome/modern-web-guidance-src",
+            "url": "https://github.com/GoogleChrome/modern-web-guidance-src"
+          },
+          "published": "2026-12",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "Career & kỹ năng mềm",
+      "items": [
+        {
+          "title": "Martin Fowler: code khoẻ có làm agent review rẻ hơn không?",
+          "summary": "Fragments ngày 20/11 bàn về một nghiên cứu đăng ký trước, dùng ba LLM trên 465 pull request do agent viết ở 246 repo mã nguồn mở, đo xem chỉ số Code Health có dự báo chi phí token của việc review hay không. Thông điệp cho người dẫn dắt team: chất lượng code giờ có thêm cái giá đo được bằng tiền mỗi lần agent đọc nó.",
+          "apply": "Khi đề xuất trả nợ kỹ thuật, thêm số liệu chi phí review của agent bên cạnh thời gian dev để thuyết phục quản lý.",
+          "source": {
+            "title": "Fragments: November 20 (Martin Fowler)",
+            "url": "https://martinfowler.com/fragments/2026-11-20.html"
+          },
+          "published": "2026-11-20",
+          "kind": "tin"
+        },
+        {
+          "title": "The Engineer/Manager Pendulum (Charity Majors)",
+          "summary": "Bài gốc lập luận rằng đi qua lại giữa vai trò engineer và manager là con đường bình thường, thậm chí tạo ra những technical leader giỏi nhất, vì hai vai trò cần kiểu tập trung trái ngược nên khó phát triển cả hai cùng lúc.",
+          "apply": "Nếu đang cân nhắc lên quản lý, coi đó là một nhiệm kỳ vài năm có thể quay lại, và thoả thuận trước với cấp trên về đường quay về.",
+          "source": {
+            "title": "The Engineer/Manager Pendulum",
+            "url": "https://charity.wtf/2017/05/11/the-engineer-manager-pendulum/"
+          },
+          "published": "2017-05-11",
+          "kind": "bài đọc"
+        }
+      ]
+    }
+  ],
+  "knowledge": {
+    "title": "Row-Level Security trong PostgreSQL cho ứng dụng multi-tenant",
+    "body": "Khi nhiều tenant dùng chung bảng, lỗi nguy hiểm nhất là một câu query quên WHERE tenant_id = ... và trả dữ liệu của người khác. Row-Level Security (RLS) đẩy điều kiện này xuống database: bật RLS cho bảng, khai báo policy, và mọi câu SELECT/UPDATE/DELETE đều tự bị lọc.\n\nCách phổ biến là ứng dụng đặt tenant hiện tại vào biến phiên bằng SET LOCAL trong mỗi transaction, policy đọc lại biến đó. Dùng SET LOCAL (không phải SET) để giá trị tự mất khi transaction kết thúc, tránh rò sang request khác khi connection được pool tái sử dụng.\n\nLưu ý: owner của bảng và role có BYPASSRLS bỏ qua policy, nên ứng dụng phải kết nối bằng role riêng không phải owner (hoặc dùng FORCE ROW LEVEL SECURITY). Đánh index có tenant_id đứng đầu để policy không biến mọi truy vấn thành full scan. RLS là lớp phòng thủ thứ hai, không thay cho việc kiểm tra quyền ở tầng ứng dụng.",
+    "example": "ALTER TABLE orders ENABLE ROW LEVEL SECURITY;\nALTER TABLE orders FORCE ROW LEVEL SECURITY;\nCREATE POLICY tenant_isolation ON orders\n  USING (tenant_id = current_setting('app.tenant_id')::uuid)\n  WITH CHECK (tenant_id = current_setting('app.tenant_id')::uuid);\n\n-- trong mỗi request\nBEGIN;\nSET LOCAL app.tenant_id = '6f1c...';\nSELECT * FROM orders WHERE status = 'paid';  -- tự lọc theo tenant\nCOMMIT;"
+  },
+  "sources": [
+    {
+      "title": "Announcing database branching for Amazon Aurora PostgreSQL (Preview)",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-postgresql-branching-preview/"
+    },
+    {
+      "title": "AWS adapts its Aurora database to the demands of AI agents (SiliconANGLE)",
+      "url": "https://siliconangle.com/2026/12/02/aws-adds-four-features-that-adapt-the-aurora-database-to-the-demands-of-ai-agents/"
+    },
+    {
+      "title": "Django 6.1.4 release notes",
+      "url": "https://github.com/django/django/blob/main/docs/releases/6.1.4.txt"
+    },
+    {
+      "title": "Prometheus releases",
+      "url": "https://github.com/prometheus/prometheus/releases"
+    },
+    {
+      "title": "Grafana releases",
+      "url": "https://github.com/grafana/grafana/releases"
+    },
+    {
+      "title": "With Greenlight, AWS is using math to keep AI agents from going rogue (GeekWire)",
+      "url": "https://www.geekwire.com/2026/with-greenlight-aws-is-using-math-to-keep-ai-agents-from-going-rogue/"
+    },
+    {
+      "title": "AWS presents a new way to rein in rogue agents (The Register)",
+      "url": "https://www.theregister.com/ai-and-ml/2026/12/01/aws-presents-a-new-way-to-rein-in-rogue-agents/5313531"
+    },
+    {
+      "title": "Langfuse releases",
+      "url": "https://github.com/langfuse/langfuse/releases"
+    },
+    {
+      "title": "Announcing data groups to simplify multi-tenancy in Amazon Aurora (Preview)",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-aurora-data-groups/"
+    },
+    {
+      "title": "Long-horizon agents and durable execution",
+      "url": "https://martinfowler.com/articles/durable-execution-agents.html"
+    },
+    {
+      "title": "alibaba/open-code-review",
+      "url": "https://github.com/alibaba/open-code-review"
+    },
+    {
+      "title": "GoogleChrome/modern-web-guidance-src",
+      "url": "https://github.com/GoogleChrome/modern-web-guidance-src"
+    },
+    {
+      "title": "GitHub Trending (weekly)",
+      "url": "https://github.com/trending?since=weekly"
+    },
+    {
+      "title": "Fragments: November 20 (Martin Fowler)",
+      "url": "https://martinfowler.com/fragments/2026-11-20.html"
+    },
+    {
+      "title": "The Engineer/Manager Pendulum (Charity Majors)",
+      "url": "https://charity.wtf/2017/05/11/the-engineer-manager-pendulum/"
+    }
+  ],
+  "generated_at": "2026-12-03T01:25:51Z"
+}
