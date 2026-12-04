@@ -1,0 +1,264 @@
+{
+  "date": "2026-12-04",
+  "summary": "Aurora PostgreSQL tự đẩy dữ liệu sang Iceberg trên S3 Tables, Bedrock Gateway đặt hạn mức tiền cho từng người gọi LLM, TeamCity dính lỗi giả mạo build agent mức nghiêm trọng.",
+  "sections": [
+    {
+      "title": "Backend",
+      "items": [
+        {
+          "title": "Aurora PostgreSQL tích hợp Amazon S3 Tables (preview): sao chép liên tục sang bảng Iceberg",
+          "summary": "AWS cho Aurora PostgreSQL tự sao chép dữ liệu vận hành sang S3 Tables dưới dạng bảng Apache Iceberg trong vòng vài phút, có xử lý thay đổi schema và đăng ký bảng vào Glue Data Catalog. Có thể chọn phạm vi theo database, schema hoặc bảng, và lọc bỏ cột nhạy cảm; bản preview cần Aurora PostgreSQL 16.4, 17.4 hoặc 18.3 trở lên.",
+          "apply": "Nếu đang tự vận hành pipeline CDC từ Postgres sang lakehouse chỉ để làm báo cáo, hãy thử bản preview này trên môi trường staging và so độ trễ, chi phí với pipeline hiện tại trước khi tính chuyện thay thế.",
+          "source": {
+            "title": "Aurora PostgreSQL now supports integration with Amazon S3 Tables (Preview)",
+            "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-postgresql-s3-tables-preview/"
+          },
+          "published": "2026-12-02",
+          "kind": "tin"
+        },
+        {
+          "title": "S3 Tables thêm PutRows: ghi từng dòng thẳng vào bảng Iceberg",
+          "summary": "API mới cho phép nhiều producer cùng gửi dòng dạng JSON hoặc Avro vào một bảng; S3 Tables kiểm tra schema, gom thành file Parquet rồi commit, dữ liệu thường truy vấn được sau khoảng một phút. AWS nói chi phí thấp hơn tới 80% so với tự dựng pipeline; một số phân tích bên thứ ba lưu ý cơ chế giao hàng là at-least-once, retry sau khi mất phản hồi có thể ghi trùng.",
+          "apply": "Với log sự kiện hay telemetry cỡ vừa, PutRows có thể thay Firehose hoặc job Spark streaming; nhớ thêm khoá sự kiện duy nhất để khử trùng khi truy vấn.",
+          "source": {
+            "title": "Amazon S3 Tables now support writing rows directly into Apache Iceberg tables",
+            "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-s3-tables-direct-streaming-ingestion/"
+          },
+          "published": "2026-11-29",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "DevOps / Cloud",
+      "items": [
+        {
+          "title": "CloudWatch profiles (preview): continuous profiling theo chuẩn OpenTelemetry",
+          "summary": "CloudWatch nhận dữ liệu profile qua CloudWatch agent, OpenTelemetry Collector hoặc endpoint OTLP/HTTP, hiển thị flame graph, lọc theo thuộc tính OTel và so hai khoảng thời gian để bắt regression sau deploy. Agent có chế độ eBPF bật bằng một tham số, không sửa code, overhead CPU khoảng 2%; miễn phí trong thời gian preview, nhưng tín hiệu profiles của OTel vẫn ở mức alpha nên định dạng có thể đổi.",
+          "apply": "Bật eBPF profiling cho một service nóng trong vài tuần preview miễn phí để tìm hàm tốn CPU nhất, nhưng đừng xây dashboard lâu dài phụ thuộc vào định dạng dữ liệu lúc này.",
+          "source": {
+            "title": "Amazon CloudWatch now supports profiles (preview)",
+            "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-cloudwatch-profiles-preview/"
+          },
+          "published": "2026-11-29",
+          "kind": "tin"
+        },
+        {
+          "title": "GitHub Actions bắt đầu chặn pull_request_target mặc định ở repo public bị ảnh hưởng",
+          "summary": "Từ 02/12, workflow dùng trigger pull_request_target trong các repo public thuộc diện áp dụng sẽ bị chặn, trừ khi chính sách sự kiện Actions cho phép rõ ràng; repo private và internal không bị ảnh hưởng, giai đoạn đầu chạy ở chế độ đánh giá. Đây là trigger hay bị lợi dụng để chạy code từ PR của fork với quyền và secret của repo gốc.",
+          "apply": "Rà các repo public của team bằng grep pull_request_target; nếu thật sự cần, tách bước cần secret ra workflow_run và không checkout code của PR trong job có quyền ghi.",
+          "source": {
+            "title": "pull_request_target enforcement begins December 2",
+            "url": "https://blog.github.com/changelog/2026-12-02-github-actions-will-block-pull-request-target-by-default-in-affected-public-repo/"
+          },
+          "published": "2026-12-02",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "AI Engineering thực chiến",
+      "items": [
+        {
+          "title": "Amazon Bedrock Gateway và smart routing (gated preview): hạn mức tiền theo người dùng, tự chọn model",
+          "summary": "Gateway đặt hạn mức chi tiêu theo ngày, tuần, tháng cho từng user, group hoặc IAM role và chặn request trước khi tới model khi vượt hạn mức; mỗi request được ghi caller, model và chi phí vào S3 của khách hàng. Smart routing chọn model trong cùng một họ (Anthropic, OpenAI) theo độ phức tạp của task, AWS tự công bố tiết kiệm 40 đến 50% chi phí suy luận; chưa có giá và ngày GA.",
+          "apply": "Dù chưa dùng Bedrock, hãy học mô hình này cho gateway nội bộ: gắn mọi lời gọi LLM với danh tính người gọi, đặt ngân sách cứng và log chi phí theo request ngay từ đầu.",
+          "source": {
+            "title": "Amazon Bedrock Gateway and smart routing are now available in gated preview",
+            "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-bedrock-gateway-smart-routing-gated-preview/"
+          },
+          "published": "2026-12-01",
+          "kind": "tin"
+        },
+        {
+          "title": "Claude Managed Agents chạy trên Amazon Bedrock (preview), phần thực thi nằm trong tài khoản AWS của bạn",
+          "summary": "Bedrock lo điều phối và suy luận, còn việc chạy code và thao tác file có thể diễn ra trong tài khoản AWS của khách hoặc trên máy tự host; quyền truy cập quản lý bằng IAM, hoạt động ghi vào CloudTrail. Bản Bedrock chưa có web search tích hợp, cần nối công cụ tìm kiếm qua AgentCore Gateway.",
+          "apply": "Với dữ liệu không được rời khỏi hạ tầng công ty, đây là lựa chọn để chạy agent dài hơi mà vẫn giữ audit trail quen thuộc; kiểm tra kỹ danh sách hạn chế của preview trước khi đưa vào quy trình thật.",
+          "source": {
+            "title": "Claude Managed Agents Come to Amazon Bedrock: What Stays in Your AWS Account? (TechRepublic)",
+            "url": "https://www.techrepublic.com/article/news-claude-managed-agents-amazon-bedrock/"
+          },
+          "published": "2026-12-01",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "System Design & Architecture",
+      "items": [
+        {
+          "title": "Uber thiết kế lại ads marketplace thành ba lớp: supply, orchestration, demand provider",
+          "summary": "Lớp supply chuẩn hoá request của từng sản phẩm, lớp orchestration chọn chiến lược đấu giá hoặc deal và gọi các demand provider đủ điều kiện, còn provider tự lấy campaign, dự đoán CTR và ra giá. Provider lỗi, timeout hoặc trả kết quả sai bị cô lập để request tiếp tục với các provider còn lại, và đặc thù từng sản phẩm được đẩy vào adapter và request extension thay vì lõi marketplace.",
+          "apply": "Khi một nền tảng phải phục vụ nhiều sản phẩm, hãy tách điểm biến thiên ra rìa (adapter, extension) và cho mỗi nhánh fan-out quyền thất bại độc lập thay vì làm hỏng cả request.",
+          "source": {
+            "title": "Uber Redesigns Ads Marketplace with Modular Architecture and Isolated Fleets (InfoQ)",
+            "url": "https://www.infoq.com/news/2026/12/uber-generalized-ads-marketplace/"
+          },
+          "published": "2026-12-02",
+          "kind": "tin"
+        },
+        {
+          "title": "Under the hood, off the hot path: cách Cloudflare D1 quản lý hàng triệu database",
+          "summary": "Control plane của D1 giữ Postgres làm nguồn sự thật nhưng đưa nó ra khỏi đường đi của query: định tuyến qua Workers KV, đối soát bằng heartbeat 30 giây có jitter cho từng database, chấp nhận dữ liệu usage trễ một chút để đổi lấy khả năng mở rộng. Bài cho thấy rõ cách dùng idempotency, retry và eventual consistency để thao tác tạo, xoá hỏng giữa chừng tự sửa.",
+          "apply": "Soi lại hệ thống của bạn: database trung tâm có đang nằm trên hot path chỉ để tra metadata không; nếu có, cân nhắc cache bền ở rìa cộng với vòng đối soát định kỳ.",
+          "source": {
+            "title": "Under the hood, off the hot path: How D1 scales to millions of databases",
+            "url": "https://blog.cloudflare.com/d1-control-plane/"
+          },
+          "published": "2026-10",
+          "kind": "bài đọc"
+        }
+      ]
+    },
+    {
+      "title": "Open Source & công cụ mới",
+      "items": [
+        {
+          "title": "Proxmox Datacenter Manager 1.2: console guest tích hợp, thao tác hàng loạt, folder cho remote",
+          "summary": "Bản mới cho mở console VM và container ngay trong giao diện quản lý nhiều cluster, thao tác hàng loạt trên guest, nhóm remote theo folder ba cấp, đánh dấu Ceph OSD in hoặc out và theo dõi datastore của Proxmox Backup Server kèm dự báo ngày đầy. Nền Debian 13.8, kernel 7.0 mặc định, ZFS 2.4; remote tối thiểu là PVE 9.0 và PBS 4.0.",
+          "apply": "Home lab có từ hai node Proxmox trở lên thì đáng cài PDM làm giao diện chung, nhất là phần cảnh báo dung lượng backup.",
+          "source": {
+            "title": "Proxmox Datacenter Manager 1.2 released (Proxmox forum)",
+            "url": "https://forum.proxmox.com/threads/proxmox-datacenter-manager-1-2-released.187924/"
+          },
+          "published": "2026-12-02",
+          "kind": "tin"
+        },
+        {
+          "title": "Ponytail: bộ luật giúp coding agent viết ít code hơn",
+          "summary": "Plugin cho Claude Code, Codex, Copilot CLI, Gemini CLI và các agent khác, buộc agent đi qua một thang quyết định kiểu YAGNI trước khi viết code, kèm lệnh review diff hoặc audit cả repo để tìm chỗ over-engineering. Benchmark của chính repo báo giảm trung bình khoảng 54% lượng code; các con số 80 đến 94% lan truyền trên mạng đã bị chỉ ra là so với baseline không công bằng.",
+          "apply": "Thử chạy lệnh audit trên một repo nhỏ có nhiều code do agent sinh ra để xem gợi ý cắt bớt có hợp lý không, thay vì tin vào con số quảng cáo.",
+          "source": {
+            "title": "DietrichGebert/ponytail",
+            "url": "https://github.com/DietrichGebert/ponytail"
+          },
+          "published": "2026-09",
+          "kind": "bài đọc"
+        }
+      ]
+    },
+    {
+      "title": "Career & kỹ năng mềm",
+      "items": [
+        {
+          "title": "Kent Beck tại QCon SF 2026: AI coding tool đang tiêu hết các lựa chọn tương lai của codebase",
+          "summary": "Beck lập luận rằng công cụ AI giao tính năng rất nhanh nhưng không quan tâm tới khả năng thay đổi về sau, nên đẩy codebase tới chỗ tắc nghẽn nhanh hơn nhiều so với trước. Cách ông đề xuất là xen kẽ đủ nhanh giữa giao tính năng và đầu tư cho tương lai như refactor, để cả hai cùng tiến đều.",
+          "apply": "Trong kế hoạch sprint, dành một tỉ lệ cố định cho refactor ngay sau mỗi tính năng do agent sinh ra, và đưa câu hỏi 'thay đổi này có làm việc sửa sau khó hơn không' vào checklist review.",
+          "source": {
+            "title": "QCon San Francisco 2026: Kent Beck on Features with Futures (InfoQ)",
+            "url": "https://www.infoq.com/news/2026/12/qcon-sf-kent-beck-features/"
+          },
+          "published": "2026-12-01",
+          "kind": "tin"
+        },
+        {
+          "title": "The Standard of Code Review (Google Engineering Practices)",
+          "summary": "Nguyên tắc cốt lõi: duyệt một thay đổi khi nó chắc chắn làm sức khoẻ tổng thể của codebase tốt lên, dù chưa hoàn hảo; không có code hoàn hảo, chỉ có code tốt hơn. Bài cũng phân biệt rõ góp ý bắt buộc với góp ý nhỏ (Nit) và cách xử lý bất đồng giữa reviewer và tác giả.",
+          "apply": "Thống nhất trong team tiền tố Nit cho góp ý không chặn merge, giúp vòng review ngắn lại mà không hạ chuẩn.",
+          "source": {
+            "title": "The Standard of Code Review",
+            "url": "https://google.github.io/eng-practices/review/reviewer/standard.html"
+          },
+          "published": "2019-09",
+          "kind": "bài đọc"
+        }
+      ]
+    },
+    {
+      "title": "Đáng chú ý khác",
+      "items": [
+        {
+          "title": "TeamCity On-Premises CVE-2026-136858: kẻ tấn công không cần đăng nhập giả làm build agent",
+          "summary": "Lỗi bypass xác thực (CVSS 9.1) cho phép mạo danh build agent hợp lệ, từ đó có thể lấy secret, can thiệp build và artifact; ảnh hưởng mọi bản On-Premises, đã vá ở 2026.1.7, 2026.2.3 và 2026.3, có plugin vá riêng cho bản 2021.2 trở lên. JetBrains nói chưa thấy khai thác, nhưng đây là lỗi nghiêm trọng không cần xác thực thứ hai của TeamCity trong khoảng bốn tháng.",
+          "apply": "Nâng cấp ngay hoặc cài plugin vá, xoay vòng secret mà pipeline dùng, và tìm trong teamcity-server.log các dòng báo agent đã tồn tại nhưng có token khác.",
+          "source": {
+            "title": "Critical Security Issue Affecting TeamCity On-Premises (CVE-2026-136858)",
+            "url": "https://blog.jetbrains.com/teamcity/2026/12/cve-2026-136858/"
+          },
+          "published": "2026-12-03",
+          "kind": "tin"
+        }
+      ]
+    }
+  ],
+  "knowledge": {
+    "title": "Change Data Capture qua WAL: đồng bộ dữ liệu OLTP sang hệ khác mà không dual-write",
+    "body": "Change Data Capture (CDC) đọc thay đổi từ log ghi trước (WAL ở Postgres, binlog ở MySQL) thay vì để ứng dụng tự ghi thêm vào hệ thứ hai. Vì log là thứ database đã commit, bạn không gặp cảnh ghi DB thành công nhưng ghi sang Kafka hay search index thất bại, vốn là lỗi kinh điển của dual-write.\n\nỞ Postgres, CDC dựa trên logical replication: một publication chọn bảng cần theo dõi, một replication slot giữ vị trí đọc để consumer (Debezium, dịch vụ managed như Aurora sang S3 Tables) đọc lại sau sự cố mà không mất sự kiện. Mặt trái là slot giữ WAL lại cho tới khi consumer xác nhận, nên consumer chết lâu sẽ làm đầy ổ đĩa; luôn cảnh báo theo dung lượng WAL bị slot giữ.\n\nCDC thường giao hàng at-least-once, nên phía nhận phải idempotent, ví dụ upsert theo khoá chính kèm LSN để bỏ qua bản cũ hơn. Đặt REPLICA IDENTITY phù hợp nếu cần giá trị cũ của dòng khi UPDATE, DELETE.",
+    "example": "-- postgresql.conf: wal_level = logical\nCREATE PUBLICATION orders_pub FOR TABLE orders, order_items;\nSELECT pg_create_logical_replication_slot('orders_cdc', 'pgoutput');\n\n-- Cảnh báo khi slot giữ quá nhiều WAL\nSELECT slot_name,\n       pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn)) AS retained\nFROM pg_replication_slots;"
+  },
+  "sources": [
+    {
+      "title": "Aurora PostgreSQL now supports integration with Amazon S3 Tables (Preview)",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-postgresql-s3-tables-preview/"
+    },
+    {
+      "title": "Amazon S3 Tables now support writing rows directly into Apache Iceberg tables",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-s3-tables-direct-streaming-ingestion/"
+    },
+    {
+      "title": "S3 Tables PutRows: Stream Rows Into Iceberg, and What the 80% Really Means",
+      "url": "https://dev.to/damogallagher/s3-tables-putrows-stream-rows-into-iceberg-and-what-the-80-really-means-4l50"
+    },
+    {
+      "title": "Amazon CloudWatch now supports profiles (preview)",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-cloudwatch-profiles-preview/"
+    },
+    {
+      "title": "pull_request_target enforcement begins December 2",
+      "url": "https://blog.github.com/changelog/2026-12-02-github-actions-will-block-pull-request-target-by-default-in-affected-public-repo/"
+    },
+    {
+      "title": "Amazon Bedrock Gateway and smart routing are now available in gated preview",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-bedrock-gateway-smart-routing-gated-preview/"
+    },
+    {
+      "title": "Claude Managed Agents Come to Amazon Bedrock (TechRepublic)",
+      "url": "https://www.techrepublic.com/article/news-claude-managed-agents-amazon-bedrock/"
+    },
+    {
+      "title": "New ways to build with Claude on AWS",
+      "url": "https://claude.com/resources/articles/new-ways-to-build-with-claude-on-aws"
+    },
+    {
+      "title": "Uber Redesigns Ads Marketplace with Modular Architecture and Isolated Fleets (InfoQ)",
+      "url": "https://www.infoq.com/news/2026/12/uber-generalized-ads-marketplace/"
+    },
+    {
+      "title": "Designing a Generalized Ads Marketplace Platform (Uber)",
+      "url": "https://www.uber.com/us/en/blog/designing-ads-marketplace/"
+    },
+    {
+      "title": "Under the hood, off the hot path: How D1 scales to millions of databases",
+      "url": "https://blog.cloudflare.com/d1-control-plane/"
+    },
+    {
+      "title": "Proxmox Datacenter Manager 1.2 released",
+      "url": "https://forum.proxmox.com/threads/proxmox-datacenter-manager-1-2-released.187924/"
+    },
+    {
+      "title": "Proxmox Datacenter Manager 1.2 press release",
+      "url": "https://www.proxmox.com/en/about/company-details/press-releases/proxmox-datacenter-manager-1-2"
+    },
+    {
+      "title": "DietrichGebert/ponytail",
+      "url": "https://github.com/DietrichGebert/ponytail"
+    },
+    {
+      "title": "QCon San Francisco 2026: Kent Beck on Features with Futures (InfoQ)",
+      "url": "https://www.infoq.com/news/2026/12/qcon-sf-kent-beck-features/"
+    },
+    {
+      "title": "The Standard of Code Review",
+      "url": "https://google.github.io/eng-practices/review/reviewer/standard.html"
+    },
+    {
+      "title": "Critical Security Issue Affecting TeamCity On-Premises (CVE-2026-136858)",
+      "url": "https://blog.jetbrains.com/teamcity/2026/12/cve-2026-136858/"
+    },
+    {
+      "title": "Critical TeamCity flaw lets unauthenticated attackers pose as build agents (Help Net Security)",
+      "url": "https://www.helpnetsecurity.com/2026/12/03/teamcity-vulnerability-cve-2026-136858-fixed/"
+    }
+  ],
+  "generated_at": "2026-12-04T01:25:16Z"
+}

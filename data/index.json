@@ -1,5 +1,6 @@
 {
   "dates": [
+    "2026-12-04",
     "2026-12-03",
     "2026-12-02",
     "2026-12-01",
@@ -50,6 +51,7 @@
     "2026-10-17"
   ],
   "summaries": {
+    "2026-12-04": "Aurora PostgreSQL tự đẩy dữ liệu sang Iceberg trên S3 Tables, Bedrock Gateway đặt hạn mức tiền cho từng người gọi LLM, TeamCity dính lỗi giả mạo build agent mức nghiêm trọng.",
     "2026-12-03": "Aurora PostgreSQL cho tạo nhánh database copy-on-write trong một phút; Django vá hai lỗi mức cao gồm SQL injection; AWS ra Greenlight chặn hành động sai luật của agent bằng automated reasoning.",
     "2026-12-02": "re:Invent 2026: Athena chạy trên DuckDB (preview), EKS cấp danh tính riêng cho từng agent, AWS ra model open-weights Ergo cho coding agent; Uber chia sẻ cách eval 1 triệu lượt gọi agent skill mỗi tháng.",
     "2026-12-01": "PHP 8.6 bật session an toàn mặc định, Claude API ngừng Sonnet 4.5 và fast mode trên Opus 4.8, Docker Compose 5.8 có scheduled job, Crossplane 2.5 kèm loạt bản vá bảo mật.",
