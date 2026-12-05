@@ -1,0 +1,212 @@
+{
+  "date": "2026-12-05",
+  "summary": "Laravel ra framework Rust bản beta, EBS có loại volume tính tiền theo dữ liệu thật sự lưu, OpenAI thêm cảnh báo sức khoẻ API, cùng bài đọc về load shedding và evals.",
+  "sections": [
+    {
+      "title": "Backend",
+      "items": [
+        {
+          "title": "Laravel Rust (beta): framework full-stack trên Axum và Tokio",
+          "summary": "Laravel công bố Laravel Rust ngày 1/12, mang cách tổ chức quen thuộc của Laravel (routing, middleware, session, auth, model, queue, mail, workflow, test helper) sang Rust, toàn bộ chạy async trên Axum và Tokio, giấy phép MIT. Đây là bản 0.x, API còn có thể đổi; nhóm dự kiến gọi là ổn định sau khoảng 6 đến 8 tuần lấy phản hồi. Cùng lúc Laravel Cloud mở cho cả Rails, Django, Go và Rust.",
+          "apply": "Nếu team PHP muốn thử Rust cho một dịch vụ cần thông lượng cao, đây là đường vào ít ma sát; nhưng con số benchmark (khoảng 1.774 req/s) là do Laravel tự đo, hãy tự benchmark với tải thật trước khi quyết định.",
+          "source": {
+            "title": "Laravel Rust (Laravel News)",
+            "url": "https://laravel-news.com/laravel-rust"
+          },
+          "published": "2026-12-01",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "DevOps / Cloud",
+      "items": [
+        {
+          "title": "Amazon EBS Adaptive Volumes (gp3a, io2a): trả tiền theo dữ liệu đã lưu, không theo dung lượng cấp",
+          "summary": "Loại volume SSD mới tính phí trên lượng dữ liệu thực có, phần đã giải phóng bằng TRIM/discard sẽ không bị tính nữa. AWS nói gp3a rẻ hơn tới 50% so với gp3 cho volume trên 250 GB, io2a rẻ hơn tới 25% so với io2; đổi lại gp3a không có sẵn baseline 3.000 IOPS như gp3. Từ 1/12, Compute Optimizer đã đưa gp3a và io2a vào khuyến nghị.",
+          "apply": "Lọc các volume cấp dư nhiều (ổ dữ liệu DB, log) làm ứng viên chuyển; nhớ bật TRIM trong OS (cần gắn lại volume, root volume phải dừng instance) và kiểm tra lại yêu cầu IOPS tối thiểu.",
+          "source": {
+            "title": "I Tried Out Amazon EBS Adaptive Volumes (gp3a) (Classmethod)",
+            "url": "https://dev.classmethod.jp/en/articles/amazon-ebs-adaptive-volumes-gp3a/"
+          },
+          "published": "2026-11-30",
+          "kind": "tin"
+        },
+        {
+          "title": "Copilot code review quét lỗ hổng dependency và tuân thủ license; Dependabot tạm ngưng alert ở repo không hoạt động từ 8/12",
+          "summary": "Theo GitHub Changelog, từ 3/12 Copilot code review kiểm tra thêm lỗ hổng và license của dependency mà PR đưa vào. Song song, từ 8/12 GitHub tắt Dependabot alert trên phần lớn repo không có hoạt động trong một năm (alert cũ được lưu trữ, khôi phục được) và runner ARM32 hết hỗ trợ.",
+          "apply": "Rà các repo ít commit nhưng vẫn chạy production (thư viện nội bộ, service ổn định lâu): nếu bị coi là inactive, bạn có thể mất cảnh báo bảo mật mà không hay.",
+          "source": {
+            "title": "GitHub Changelog",
+            "url": "https://github.blog/changelog/"
+          },
+          "published": "2026-12-03",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "AI Engineering thực chiến",
+      "items": [
+        {
+          "title": "OpenAI API thêm cảnh báo sức khoẻ: tỉ lệ lỗi, cache hit, rate limit, tràn service tier",
+          "summary": "Changelog ngày 3/12 cho phép đặt rule cảnh báo trên tỉ lệ lỗi, tỉ lệ prompt cache hit, mức dùng rate limit và việc request bị đẩy sang service tier khác; thông báo qua email hoặc webhook khi điều kiện bật và khi hồi phục, quản lý được bằng dashboard hoặc Admin API.",
+          "apply": "Cảnh báo khi cache hit rate tụt là cách bắt sớm việc ai đó sửa prompt làm vỡ prefix cache, thứ thường chỉ lộ ra khi hoá đơn tăng; nối webhook vào kênh on-call hiện có thay vì để trong email.",
+          "source": {
+            "title": "OpenAI API Changelog",
+            "url": "https://developers.openai.com/api/docs/changelog"
+          },
+          "published": "2026-12-03",
+          "kind": "tin"
+        },
+        {
+          "title": "Your AI Product Needs Evals (Hamel Husain)",
+          "summary": "Bài kinh điển về cách dựng vòng lặp eval cho sản phẩm LLM theo ba tầng: test khẳng định tự động chạy rẻ mỗi lần đổi, đánh giá bởi người và LLM-as-judge có hiệu chỉnh theo nhãn người, và A/B test. Điểm cốt lõi: nhìn dữ liệu thật (trace) trước rồi mới viết metric.",
+          "apply": "Bắt đầu bằng 20 đến 50 trace thật bị lỗi, gom nhóm thành loại lỗi, rồi biến mỗi loại thành một assertion trong CI trước khi nghĩ đến dashboard eval phức tạp.",
+          "source": {
+            "title": "Your AI Product Needs Evals",
+            "url": "https://hamel.dev/blog/posts/evals/"
+          },
+          "published": "2024-03-29",
+          "kind": "bài đọc"
+        }
+      ]
+    },
+    {
+      "title": "System Design & Architecture",
+      "items": [
+        {
+          "title": "Using load shedding to avoid overload (Amazon Builders' Library)",
+          "summary": "David Yanacek giải thích vì sao server quá tải nên chủ động từ chối sớm một phần request thay vì cố phục vụ tất cả: khi độ trễ vượt timeout của client, mọi công việc đều thành vô ích (goodput về 0). Bài bàn về ưu tiên request, ước lượng chi phí, bỏ request đã quá hạn trong hàng đợi và test quá tải. (Bài đăng năm 2019.)",
+          "apply": "Thêm kiểm tra đơn giản: request đã nằm trong hàng đợi lâu hơn deadline của client thì trả 503 ngay, và đo goodput chứ không chỉ throughput khi load test.",
+          "source": {
+            "title": "Using load shedding to avoid overload",
+            "url": "https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/"
+          },
+          "kind": "bài đọc"
+        },
+        {
+          "title": "Life Beyond Distributed Transactions: An Apostate's Opinion (Pat Helland)",
+          "summary": "Bài nền tảng cho tư duy entity, aggregate và messaging: khi hệ thống đủ lớn, giao dịch chỉ nên nằm gọn trong một entity, còn phối hợp giữa các entity đi qua message at-least-once nên phải idempotent và chịu được thứ tự lộn xộn. Nhiều pattern hiện đại như saga, outbox, DDD aggregate đều có gốc ở đây.",
+          "apply": "Khi thiết kế bảng hay service mới, hỏi: ranh giới giao dịch là entity nào, và message nào giữa các entity cần xử lý lặp an toàn.",
+          "source": {
+            "title": "Life Beyond Distributed Transactions (ACM Queue)",
+            "url": "https://queue.acm.org/detail.cfm?id=3025012"
+          },
+          "published": "2016-12",
+          "kind": "bài đọc"
+        }
+      ]
+    },
+    {
+      "title": "Open Source & công cụ mới",
+      "items": [
+        {
+          "title": "OB1 (Open Brain): một database có vector search làm bộ nhớ chung cho mọi trợ lý AI",
+          "summary": "Dự án đang lên GitHub trending, ý tưởng là một database có vector search, một AI gateway và một kênh chat, để nhiều công cụ AI dùng chung bộ nhớ lâu dài qua giao thức mở, kèm các skill pack do cộng đồng góp. Cài đặt mất khoảng 45 phút.",
+          "apply": "Hợp để thử trên home lab nếu bạn muốn hiểu kiến trúc memory cho agent bằng tay trước khi dùng dịch vụ quản lý; xem kỹ dữ liệu gì được gửi ra model bên ngoài.",
+          "source": {
+            "title": "NateBJones-Projects/OB1",
+            "url": "https://github.com/NateBJones-Projects/OB1"
+          },
+          "published": "2026-12",
+          "kind": "tin"
+        },
+        {
+          "title": "Grimmory: thư viện ebook, truyện tranh, audiobook tự host",
+          "summary": "Fork cộng đồng của BookLore, chạy bằng Docker Compose, hỗ trợ nhiều người dùng với kệ sách và tiến độ đọc riêng, có trình đọc PDF, EPUB và comic tích hợp, giấy phép AGPL-3.0. Đang nằm trong nhóm repo tự host tăng sao nhanh đầu tháng 12.",
+          "apply": "Một dịch vụ nhẹ để tập vận hành stack tự host: reverse proxy, backup volume, cập nhật image theo tag thay vì latest.",
+          "source": {
+            "title": "grimmory-tools/grimmory",
+            "url": "https://github.com/grimmory-tools/grimmory"
+          },
+          "published": "2026-12",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "Career & kỹ năng mềm",
+      "items": [
+        {
+          "title": "Staff archetypes (Will Larson, StaffEng)",
+          "summary": "Larson chia vai trò staff engineer thành bốn kiểu: Tech Lead, Architect, Solver và Right Hand, trong đó Tech Lead phổ biến nhất (khoảng một người cho tám kỹ sư) và thường là trải nghiệm staff đầu tiên. Hiểu mình đang ở kiểu nào giúp nói chuyện thăng tiến với quản lý rõ ràng hơn. (Bài đăng năm 2020.)",
+          "apply": "Viết ra một đoạn ngắn mô tả kiểu staff bạn đang làm hoặc muốn làm, kèm ví dụ công việc cụ thể, rồi mang vào buổi 1:1 về lộ trình nghề nghiệp.",
+          "source": {
+            "title": "Staff archetypes",
+            "url": "https://staffeng.com/guides/staff-archetypes/"
+          },
+          "kind": "bài đọc"
+        }
+      ]
+    }
+  ],
+  "knowledge": {
+    "title": "Correlation ID và trace context: nối log của một request xuyên qua nhiều service",
+    "body": "Khi một request đi qua gateway, vài service và một hàng đợi, log nằm rải rác ở nhiều nơi và gần như không thể ghép lại nếu không có một định danh chung. Cách làm chuẩn là sinh (hoặc nhận) một trace ID ở cửa vào, truyền nó qua mọi lời gọi HTTP, gRPC và cả header của message, rồi ghi nó vào mọi dòng log dạng structured (JSON).\n\nĐừng tự đặt header riêng nếu không cần: chuẩn W3C Trace Context dùng header traceparent, và OpenTelemetry tự đọc, ghi header này cho hầu hết thư viện HTTP. Với message queue, nhớ chép trace context vào header của message để consumer tiếp tục cùng trace.\n\nSai lầm hay gặp: chỉ log trace ID ở tầng HTTP mà quên job nền và consumer, hoặc để log của thread pool mất context vì không truyền MDC/contextvars sang luồng mới. Khi có trace ID trong log, bạn có thể nhảy thẳng từ một dòng log lỗi sang trace đầy đủ trong Tempo, Jaeger hay Grafana.",
+    "example": "# Header theo W3C Trace Context\ntraceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01\n\n# Python: đưa trace ID của OpenTelemetry vào log JSON\nfrom opentelemetry import trace\nctx = trace.get_current_span().get_span_context()\nlogger.info(\"order created\", extra={\"trace_id\": format(ctx.trace_id, \"032x\"), \"order_id\": oid})"
+  },
+  "sources": [
+    {
+      "title": "Laravel Rust (Laravel News)",
+      "url": "https://laravel-news.com/laravel-rust"
+    },
+    {
+      "title": "I Tried Out Amazon EBS Adaptive Volumes (gp3a) (Classmethod)",
+      "url": "https://dev.classmethod.jp/en/articles/amazon-ebs-adaptive-volumes-gp3a/"
+    },
+    {
+      "title": "Amazon EBS Adaptive Volumes",
+      "url": "https://aws.amazon.com/ebs/adaptive-volumes/"
+    },
+    {
+      "title": "Compute Optimizer EBS gp3a/io2a (Classmethod)",
+      "url": "https://dev.classmethod.jp/articles/compute-optimizer-ebs-gp3a-io2a-2026-12/"
+    },
+    {
+      "title": "GitHub Changelog",
+      "url": "https://github.blog/changelog/"
+    },
+    {
+      "title": "Dependabot alerts will pause on inactive repositories",
+      "url": "https://blog.github.com/changelog/2026-11-10-dependabot-alerts-will-pause-on-inactive-repositories/"
+    },
+    {
+      "title": "OpenAI API Changelog",
+      "url": "https://developers.openai.com/api/docs/changelog"
+    },
+    {
+      "title": "Your AI Product Needs Evals",
+      "url": "https://hamel.dev/blog/posts/evals/"
+    },
+    {
+      "title": "Using load shedding to avoid overload",
+      "url": "https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/"
+    },
+    {
+      "title": "Life Beyond Distributed Transactions (ACM Queue)",
+      "url": "https://queue.acm.org/detail.cfm?id=3025012"
+    },
+    {
+      "title": "NateBJones-Projects/OB1",
+      "url": "https://github.com/NateBJones-Projects/OB1"
+    },
+    {
+      "title": "grimmory-tools/grimmory",
+      "url": "https://github.com/grimmory-tools/grimmory"
+    },
+    {
+      "title": "GitHub Digest 05 December 2026 (AlexTech.ai)",
+      "url": "https://www.alextech.ai/en/news/github-digest-05-december-2026"
+    },
+    {
+      "title": "Staff archetypes",
+      "url": "https://staffeng.com/guides/staff-archetypes/"
+    },
+    {
+      "title": "W3C Trace Context",
+      "url": "https://www.w3.org/TR/trace-context/"
+    }
+  ],
+  "generated_at": "2026-12-05T01:25:42Z"
+}
