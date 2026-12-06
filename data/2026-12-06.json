@@ -1,0 +1,183 @@
+{
+  "date": "2026-12-06",
+  "summary": "Báo cáo Datadog cho thấy Java 21 chiếm 40% service, Vercel AI SDK 7.1 cho lái agent giữa chừng, Anthropic có Terraform provider, Hetzner mở API inference đặt tại EU.",
+  "sections": [
+    {
+      "title": "Backend",
+      "items": [
+        {
+          "title": "Datadog State of Java 2026: Java 21 chiếm 40%, p99 giảm rõ theo từng bản LTS",
+          "summary": "Số liệu từ service production của khách hàng Datadog: Java 21 dẫn đầu với 40%, Java 17 là 31%, Java 25 (9%) đã vượt Java 8 (7%), khoảng 80% service chạy từ Java 17 trở lên. Trung vị p99 giảm từ 230 ms ở Java 8 xuống 64 ms ở Java 21, phần lớn nhờ cải tiến GC; service càng cũ càng tụt hậu bản vá bảo mật.",
+          "apply": "Nếu còn service Java 8/11, dùng số liệu này làm luận cứ khi xin thời gian nâng lên 21 hoặc 25, nhưng tự benchmark lại vì mẫu dữ liệu nghiêng về team đầu tư observability.",
+          "source": {
+            "title": "InfoQ: Datadog State of Java Report",
+            "url": "https://www.infoq.com/news/2026/12/datadog-java-report-2026/"
+          },
+          "published": "2026-12-02",
+          "kind": "tin"
+        },
+        {
+          "title": "PlanetScale kiểm thử Neki bằng cách so kết quả với Postgres gốc",
+          "summary": "Để đảm bảo Postgres sharded Neki hành xử giống hệt Postgres, team chạy cùng một truy vấn trên cả hai và coi mọi khác biệt về kết quả hoặc lỗi là bug, thử với cả hai planner, nhập phần lớn bộ regression test của Postgres, so cả message ở tầng wire protocol và sinh truy vấn ngẫu nhiên.",
+          "apply": "Khi thay thế một hệ thống (đổi DB, viết lại service), dựng differential test chạy song song bản cũ và bản mới trên cùng đầu vào, rẻ hơn nhiều so với viết tay từng test case.",
+          "source": {
+            "title": "PlanetScale: What would Postgres do?",
+            "url": "https://planetscale.com/blog/what-would-postgres-do"
+          },
+          "published": "2026-12-02",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "DevOps / Cloud",
+      "items": [
+        {
+          "title": "CloudWatch observations (preview): tự gom anomaly thành sự cố, không cần đặt ngưỡng",
+          "summary": "Tính năng mới trong CloudWatch Omni học hành vi bình thường của service và AI agent, rồi nhóm các bất thường liên quan dựa trên dependency, ngữ cảnh code và thay đổi deploy/config gần đây. Agent điều tra (AWS DevOps Agent, đối tác hoặc coding agent) bắt đầu từ các nhóm này thay vì telemetry thô; miễn phí trong preview, giá sau preview chưa công bố.",
+          "apply": "Bật thử ở môi trường staging song song với alert hiện có để đo tỉ lệ phát hiện đúng trước khi giảm bớt alert theo ngưỡng tĩnh.",
+          "source": {
+            "title": "AWS What's New: Observations in Amazon CloudWatch (Preview)",
+            "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-cloudwatch-observations-preview/"
+          },
+          "published": "2026-11-29",
+          "kind": "tin"
+        },
+        {
+          "title": "Anthropic ra Terraform provider (beta) quản lý tài nguyên Claude Platform",
+          "summary": "Provider anthropics/anthropic quản lý workspace, service account, federation rule và tài nguyên Managed Agents (agent, environment, vault, skill, memory store, deployment) qua plan/apply như hạ tầng khác. Cần Terraform 1.11+, một số resource bật deletion protection mặc định, schema còn có thể đổi trong beta.",
+          "apply": "Đưa cấu hình workspace và service account cho LLM vào repo IaC để có review và audit, nhớ commit lock file để không bị đổi schema bất ngờ.",
+          "source": {
+            "title": "Claude Platform Docs: Terraform provider",
+            "url": "https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/terraform"
+          },
+          "published": "2026-12-03",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "AI Engineering thực chiến",
+      "items": [
+        {
+          "title": "Vercel AI SDK 7.1: lái agent đang chạy và giữ vòng lặp dài trong tầm kiểm soát",
+          "summary": "Bản này thêm steering (chèn chỉ dẫn hoặc xếp hàng follow-up vào agent đang chạy, áp dụng ở ranh giới bước kế tiếp), giới hạn số tool chạy đồng thời, timeout cho nội dung đầu tiên, retry giữa stream, hook khi một bước lỗi và batch processing thử nghiệm. Steering vẫn gắn nhãn experimental.",
+          "apply": "Với agent chạy lâu, đặt giới hạn concurrency cho tool và timeout first-content ngay từ đầu; tool có side effect phải idempotent vì retry giữa stream có thể gọi lại.",
+          "source": {
+            "title": "Vercel: AI SDK 7.1 is now available",
+            "url": "https://vercel.com/blog/ai-sdk-7-1"
+          },
+          "published": "2026-12",
+          "kind": "tin"
+        },
+        {
+          "title": "Hetzner Inference API: model open-weights đặt tại EU, tương thích API OpenAI và Anthropic",
+          "summary": "Dịch vụ tính tiền theo token, có endpoint kiểu OpenAI (chat completions, responses, embeddings) và kiểu Anthropic (messages), phục vụ GLM 5.3, Kolibri 1 và BGE M3 cho embedding; Hetzner cam kết không lưu prompt lâu dài và không dùng để huấn luyện. Mỗi token có trần chi tiêu hàng tháng, nhưng chưa có SLA về uptime hay độ trễ và có báo cáo TTFT p99 rất cao những ngày đầu.",
+          "apply": "Phù hợp cho tác vụ cần dữ liệu ở EU hoặc embedding giá rẻ; đặt nó sau một gateway có fallback, đừng làm provider duy nhất khi chưa có SLA.",
+          "source": {
+            "title": "Unite.AI: Hetzner Launches EU-Hosted Inference API",
+            "url": "https://www.unite.ai/hetzner-launches-eu-hosted-inference-api-with-zero-data-retention/"
+          },
+          "published": "2026-12-01",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "System Design & Architecture",
+      "items": [
+        {
+          "title": "Leader election in distributed systems (Amazon Builders' Library)",
+          "summary": "Bài giải thích vì sao Amazon chủ yếu dùng lease để bầu leader, tránh dựa vào đồng hồ để điều phối, và vì sao hệ thống bắt buộc tối đa một leader khó xây hơn nhiều so với cho phép nhiều leader. Trọng tâm là trường hợp split-brain: leader cũ không biết mình đã mất quyền vì bị phân vùng mạng.",
+          "apply": "Trước khi viết cơ chế bầu leader, hỏi xem có thể thiết kế cho thao tác chịu được hai leader cùng lúc không (idempotent, fencing token); nếu không, dùng client lease có sẵn của DynamoDB, etcd hoặc ZooKeeper thay vì tự viết.",
+          "source": {
+            "title": "Amazon Builders' Library: Leader election in distributed systems",
+            "url": "https://aws.amazon.com/builders-library/leader-election-in-distributed-systems/"
+          },
+          "published": "2019-12",
+          "kind": "bài đọc"
+        }
+      ]
+    },
+    {
+      "title": "Open Source & công cụ mới",
+      "items": [
+        {
+          "title": "Varlock gia nhập Cloudflare, vẫn giữ giấy phép MIT",
+          "summary": "Varlock thay .env.example bằng tệp .env.schema commit vào Git, mô tả mọi biến môi trường kèm kiểu, validation, tài liệu và đánh dấu biến nhạy cảm, từ đó sinh type và chặn lộ secret, kể cả khi coding agent đọc cấu hình. Cloudflare cam kết dự án tiếp tục mã nguồn mở, trung lập nhà cung cấp.",
+          "apply": "Thử varlock trên một service ở home lab: viết .env.schema cho các biến hiện có để app fail ngay khi khởi động nếu thiếu hoặc sai kiểu, thay vì lỗi muộn lúc chạy.",
+          "source": {
+            "title": "Cloudflare Blog: Varlock is joining Cloudflare",
+            "url": "https://blog.cloudflare.com/varlock-joins-cloudflare/"
+          },
+          "published": "2026-12-02",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "Career & kỹ năng mềm",
+      "items": [
+        {
+          "title": "How to write code review comments (Google Engineering Practices)",
+          "summary": "Hướng dẫn ngắn về cách viết comment review: nhận xét về code chứ không về người viết, giải thích lý do đằng sau góp ý, phân biệt rõ đâu là bắt buộc và đâu là gợi ý (Nit, Optional), và khen phần làm tốt. Trách nhiệm sửa thuộc về tác giả, reviewer chỉ ra vấn đề và hướng đi.",
+          "apply": "Thống nhất trong team một tiền tố cho comment không bắt buộc như Nit hoặc Optional để tác giả biết ưu tiên, giảm vòng review kéo dài.",
+          "source": {
+            "title": "Google Engineering Practices: How to write code review comments",
+            "url": "https://google.github.io/eng-practices/review/reviewer/comments.html"
+          },
+          "published": "2019-09",
+          "kind": "bài đọc"
+        }
+      ]
+    }
+  ],
+  "knowledge": {
+    "title": "Đặt lock_timeout trước khi chạy migration DDL trên PostgreSQL",
+    "body": "Hầu hết lệnh ALTER TABLE cần khoá ACCESS EXCLUSIVE, dù thao tác thật chỉ mất vài mili giây. Nếu có một transaction dài hoặc một truy vấn analytics đang giữ khoá trên bảng, lệnh ALTER phải xếp hàng chờ, và mọi truy vấn SELECT, UPDATE mới đến sau lại xếp hàng phía sau ALTER. Kết quả là bảng bị đóng băng toàn bộ, connection pool cạn và API trả lỗi hàng loạt, dù migration trông vô hại.\n\nCách phòng là đặt lock_timeout ngắn (vài giây) cho phiên chạy migration: nếu không lấy được khoá kịp thì lệnh thất bại ngay thay vì chặn cả hàng đợi, rồi tool migration thử lại sau với backoff. Kèm statement_timeout để chặn lệnh chạy quá lâu, và tách các thao tác nặng như tạo index sang CREATE INDEX CONCURRENTLY (không chạy được trong transaction). Kiểm tra pg_stat_activity tìm transaction đang mở lâu trước khi deploy.",
+    "example": "-- trong file migration\nSET lock_timeout = '3s';\nSET statement_timeout = '30s';\nALTER TABLE orders ADD COLUMN note text;\n\n-- tìm transaction mở lâu trước khi chạy\nSELECT pid, now() - xact_start AS age, state, left(query, 60)\nFROM pg_stat_activity\nWHERE xact_start IS NOT NULL\nORDER BY age DESC LIMIT 5;"
+  },
+  "sources": [
+    {
+      "title": "InfoQ: Datadog State of Java Report",
+      "url": "https://www.infoq.com/news/2026/12/datadog-java-report-2026/"
+    },
+    {
+      "title": "PlanetScale: What would Postgres do?",
+      "url": "https://planetscale.com/blog/what-would-postgres-do"
+    },
+    {
+      "title": "AWS What's New: Observations in Amazon CloudWatch (Preview)",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-cloudwatch-observations-preview/"
+    },
+    {
+      "title": "Claude Platform Docs: Terraform provider",
+      "url": "https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/terraform"
+    },
+    {
+      "title": "Claude Platform release notes",
+      "url": "https://platform.claude.com/docs/en/release-notes/api"
+    },
+    {
+      "title": "Vercel: AI SDK 7.1 is now available",
+      "url": "https://vercel.com/blog/ai-sdk-7-1"
+    },
+    {
+      "title": "Unite.AI: Hetzner Launches EU-Hosted Inference API",
+      "url": "https://www.unite.ai/hetzner-launches-eu-hosted-inference-api-with-zero-data-retention/"
+    },
+    {
+      "title": "Amazon Builders' Library: Leader election in distributed systems",
+      "url": "https://aws.amazon.com/builders-library/leader-election-in-distributed-systems/"
+    },
+    {
+      "title": "Cloudflare Blog: Varlock is joining Cloudflare",
+      "url": "https://blog.cloudflare.com/varlock-joins-cloudflare/"
+    },
+    {
+      "title": "Google Engineering Practices: How to write code review comments",
+      "url": "https://google.github.io/eng-practices/review/reviewer/comments.html"
+    }
+  ],
+  "generated_at": "2026-12-06T01:25:10Z"
+}
