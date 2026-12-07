@@ -1,5 +1,6 @@
 {
   "dates": [
+    "2026-12-07",
     "2026-12-06",
     "2026-12-05",
     "2026-12-04",
@@ -53,6 +54,7 @@
     "2026-10-17"
   ],
   "summaries": {
+    "2026-12-07": "NSA giục chuyển ngay sang mật mã hậu lượng tử, Helm vá sáu lỗ hổng, Kubernetes 1.38 lên RC, OpenAI đã tắt Agent Builder và Evals API, và lỗi Azure APIM buộc phải xoay vòng secret.",
     "2026-12-06": "Báo cáo Datadog cho thấy Java 21 chiếm 40% service, Vercel AI SDK 7.1 cho lái agent giữa chừng, Anthropic có Terraform provider, Hetzner mở API inference đặt tại EU.",
     "2026-12-05": "Laravel ra framework Rust bản beta, EBS có loại volume tính tiền theo dữ liệu thật sự lưu, OpenAI thêm cảnh báo sức khoẻ API, cùng bài đọc về load shedding và evals.",
     "2026-12-04": "Aurora PostgreSQL tự đẩy dữ liệu sang Iceberg trên S3 Tables, Bedrock Gateway đặt hạn mức tiền cho từng người gọi LLM, TeamCity dính lỗi giả mạo build agent mức nghiêm trọng.",

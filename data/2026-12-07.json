@@ -1,0 +1,292 @@
+{
+  "date": "2026-12-07",
+  "summary": "NSA giục chuyển ngay sang mật mã hậu lượng tử, Helm vá sáu lỗ hổng, Kubernetes 1.38 lên RC, OpenAI đã tắt Agent Builder và Evals API, và lỗi Azure APIM buộc phải xoay vòng secret.",
+  "sections": [
+    {
+      "title": "Backend",
+      "items": [
+        {
+          "title": "TypeScript 7.1 RC: trả lại compiler API cho compiler viết bằng Go, es2026 thành target ổn định",
+          "summary": "Bản 7.1.1 RC phát hành ngày 4/12. Nhánh 7.x là compiler native viết lại bằng Go nhưng bản 7.0 thiếu API lập trình; 7.1 bổ sung lại API này (mở đường cho tooling của Vue, Svelte, Angular), cho phép import attributes trong ambient module declaration, đưa es2026 thành --target và --lib ổn định, kèm gói WebAssembly thử nghiệm.",
+          "apply": "Nếu đang kẹt ở 6.x vì linter, codegen hay plugin build dựa vào compiler API, hãy cài typescript@rc trên một nhánh CI để biết chúng đã chạy được với 7.1 chưa.",
+          "source": {
+            "title": "TypeScript releases (7.1.1 RC)",
+            "url": "https://github.com/microsoft/TypeScript/releases"
+          },
+          "published": "2026-12-04",
+          "kind": "tin"
+        },
+        {
+          "title": "Valkey 9.2.1: sửa lỗi TLS không khởi động được và replica báo sync thành công trên link đã chết",
+          "summary": "Bản vá cho nhánh 9.2 khôi phục hành vi cũ: server không còn từ chối khởi động khi bundle CA có một chứng chỉ hết hạn. Bản này cũng sửa lỗi replica báo đồng bộ xong dù kết nối tới primary đã đứt, thêm vài lỗi crash với IO threads và cluster bus. Mức khẩn được đánh là moderate.",
+          "apply": "Đã lên 9.2.0 và dùng tls-ca-cert-file chứa root cũ thì nên lên 9.2.1 trước lần restart kế tiếp, kẻo node không lên lại được.",
+          "source": {
+            "title": "Valkey releases",
+            "url": "https://github.com/valkey-io/valkey/releases"
+          },
+          "published": "2026-11-25",
+          "kind": "tin"
+        },
+        {
+          "title": "Supabase: khoảng 60% database mới do agent tạo, hạ tầng phải chịu được tài nguyên bị bỏ rơi",
+          "summary": "Phát biểu tại re:Invent, đại diện Supabase cho biết agent hiện tạo khoảng 60% database mới trên nền tảng. Họ đang tối ưu cho database rẻ và tạo nhanh, chấp nhận rằng agent sẽ bỏ lại nhiều tài nguyên. Đây là lời của lãnh đạo công ty, không phải số liệu công bố chính thức, nhưng là tín hiệu rõ về mô hình database-per-agent.",
+          "apply": "Nếu nền tảng nội bộ cho agent tự tạo schema hay database, cần sớm có TTL, quota và job dọn tài nguyên mồ côi; đừng đợi hoá đơn tự báo.",
+          "source": {
+            "title": "Supabase says agents now provision 60% of its new databases (Unite.AI)",
+            "url": "https://www.unite.ai/supabase-says-agents-now-provision-60-of-its-new-databases/"
+          },
+          "published": "2026-12-03",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "DevOps / Cloud",
+      "items": [
+        {
+          "title": "Kubernetes 1.38.0-rc.0: WatchList lên GA, GA dự kiến ngày 16/12",
+          "summary": "RC ra ngày 4/12. WatchList và WatchListClient lên GA giúp client lấy danh sách lớn qua watch stream thay cho LIST nặng; ConsistentGetFromCache bật mặc định ở beta. Các tính năng alpha đáng thử gồm giới hạn PID theo pod, Pod cách ly mạng (spec.podNetwork: Isolated) và subresource pods/dynamic để thêm, bớt container trong pod đang chạy. Ghi chú nâng cấp cần đọc: kubelet từ chối dòng env-file kiểu KEY='value'#suffix, metric bộ nhớ trên Windows đổi sang committed memory, metric admission webhook đổi tên.",
+          "apply": "Grep các env-file có dấu # dính sau dấu nháy đơn và rà dashboard, alert dùng metric webhook hay bộ nhớ Windows trước khi lên 1.38.",
+          "source": {
+            "title": "CHANGELOG-1.38.md",
+            "url": "https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANGELOG-1.38.md"
+          },
+          "published": "2026-12-04",
+          "kind": "tin"
+        },
+        {
+          "title": "Helm 4.3.3 và 3.22.2: bản bảo mật vá sáu advisory",
+          "summary": "Ngày 6/12, cả hai nhánh cùng nhận bản vá. Lỗi duy nhất mức High: cache nội dung chart lấy digest do repository cung cấp làm khoá mà không kiểm chứng. Các lỗi mức Moderate gồm bỏ qua kiểm tra provenance khi build dependency. Ngoài ra, credential OCI truyền qua dòng lệnh bị gửi tới mọi registry mà chart nhắc tới, kèm vài lỗi DoS cạn bộ nhớ và SSRF qua $ref của schema.",
+          "apply": "Nâng Helm trong image CI/CD và trên máy dev; pipeline nào truyền --username/--password cho registry thì chuyển sang helm registry login hoặc credential helper.",
+          "source": {
+            "title": "Helm security advisories",
+            "url": "https://github.com/helm/helm/security/advisories"
+          },
+          "published": "2026-12-06",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "AI Engineering thực chiến",
+      "items": [
+        {
+          "title": "OpenAI đã tắt Agent Builder, Evals API và /v1/prompts từ 30/11",
+          "summary": "Lịch khai tử công bố từ tháng 6 đã đến hạn: Agent Builder, dashboard và API Evals (gồm graders) cùng reusable prompt object ngừng hoạt động. OpenAI hướng người dùng Agent Builder sang Agents SDK và người dùng eval sang promptfoo. Đây là ví dụ rõ về rủi ro khi đặt eval và prompt management vào dịch vụ đóng của nhà cung cấp model.",
+          "apply": "Giữ dataset eval, grader và prompt trong repo của mình dưới dạng file có version, chạy bằng công cụ độc lập với nhà cung cấp để đổi model hay đổi vendor không mất lịch sử đánh giá.",
+          "source": {
+            "title": "OpenAI Evals Shutdown: What Developers Should Move First (TechRepublic)",
+            "url": "https://www.techrepublic.com/article/news-openai-evals-shutdown-promptfoo-migration/"
+          },
+          "published": "2026-11-30",
+          "kind": "tin"
+        },
+        {
+          "title": "Effective context engineering for AI agents (Anthropic)",
+          "summary": "Bài coi context là tài nguyên hữu hạn: càng nhồi nhiều, model càng kém chú ý tới phần quan trọng. Các khuyến nghị gồm viết system prompt ở mức cụ thể vừa phải, giữ bộ tool ít và rõ ràng, chọn vài ví dụ đa dạng thay vì liệt kê mọi trường hợp, và dùng compaction, ghi chú bên ngoài hoặc sub-agent cho tác vụ dài.",
+          "apply": "Đo xem mỗi lượt agent đang tốn bao nhiêu token cho định nghĩa tool và kết quả tool cũ; thường đó là chỗ cắt được nhiều nhất cả về chi phí lẫn độ chính xác.",
+          "source": {
+            "title": "Effective context engineering for AI agents",
+            "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+          },
+          "published": "2025-09",
+          "kind": "bài đọc"
+        }
+      ]
+    },
+    {
+      "title": "System Design & Architecture",
+      "items": [
+        {
+          "title": "Static stability using Availability Zones (Amazon Builders' Library)",
+          "summary": "Bài của Becky Weiss và Mike Furr định nghĩa static stability: hệ thống vẫn chạy đúng khi một AZ hỏng mà không cần thay đổi gì, không phải gọi control plane để scale hay đổi cấu hình giữa sự cố. Cách làm là cấp dư công suất sẵn ở mỗi AZ (active-active) hoặc giữ standby đã sẵn sàng, và để data plane không phụ thuộc control plane.",
+          "apply": "Rà kế hoạch failover: nếu bước khôi phục cần autoscaling, gọi API cloud hay đổi DNS ngay trong lúc sự cố, đó là phụ thuộc vào thứ có thể cũng đang hỏng.",
+          "source": {
+            "title": "Static stability using Availability Zones",
+            "url": "https://aws.amazon.com/builders-library/static-stability-using-availability-zones/"
+          },
+          "kind": "bài đọc"
+        },
+        {
+          "title": "Under the hood: Amazon EKS ultra scale clusters (100.000 node)",
+          "summary": "AWS mô tả cách đưa một cluster lên 100.000 node: thay tầng lưu trữ của etcd bằng journal riêng và phân vùng dữ liệu, tối ưu control plane cho hàng triệu thao tác, dùng VPC CNI ở prefix mode. Bài cho thấy giới hạn thật của Kubernetes nằm ở etcd và luồng watch/list, không phải ở số node.",
+          "apply": "Cluster của bạn chậm khi lớn dần thì xem trước số object, tần suất LIST từ controller và kích thước etcd, trước khi nghĩ tới chia cluster.",
+          "source": {
+            "title": "Under the hood: Amazon EKS ultra scale clusters",
+            "url": "https://aws.amazon.com/blogs/containers/under-the-hood-amazon-eks-ultra-scale-clusters/"
+          },
+          "published": "2025-07",
+          "kind": "bài đọc"
+        }
+      ]
+    },
+    {
+      "title": "Open Source & công cụ mới",
+      "items": [
+        {
+          "title": "yc-software/qm: harness agent dùng chung cho team, chạy trong Slack và web",
+          "summary": "Dự án MIT của Y Combinator: mỗi người và mỗi kênh có memory, file, quyền, cron và sandbox riêng; skill chia sẻ được và import từ git; chạy được job nền và webhook khi người dùng vắng mặt; không khoá vào một nhà cung cấp model. Bản desktop ra liên tục từ 0.1.8 tới 0.1.13 trong tuần đầu tháng 12, repo đang trên GitHub Trending.",
+          "apply": "Tự host chỉ cần Postgres (DATABASE_URL); chạy qm init với target fly hoặc render để thử trên home lab trước khi tính chuyện đưa agent vào Slack công ty.",
+          "source": {
+            "title": "yc-software/qm",
+            "url": "https://github.com/yc-software/qm"
+          },
+          "published": "2026-12-05",
+          "kind": "tin"
+        },
+        {
+          "title": "CrossDesk: remote desktop nhẹ, tự host được signaling và TURN",
+          "summary": "Ứng dụng điều khiển máy từ xa đa nền tảng (Windows, macOS, Linux, web, iOS, Android) giấy phép GPL-3.0, hỗ trợ kết nối thẳng qua IP trong LAN không cần cloud, có CLI, codec H.265/AV1 và chế độ cho agent qua MCP có thể giành lại quyền điều khiển bằng tay. Repo tăng khoảng 2.800 sao trong tuần qua.",
+          "apply": "Là phương án thay remote desktop thương mại cho home lab: dựng crossdesk-server làm signaling và TURN riêng, bật danh sách trusted device.",
+          "source": {
+            "title": "kunkundi/crossdesk",
+            "url": "https://github.com/kunkundi/crossdesk"
+          },
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "Career & kỹ năng mềm",
+      "items": [
+        {
+          "title": "Một team ngừng tuyển junior, thay mentorship bằng verification harness, rồi tự thử xem cách đó có tạo ra phán đoán không",
+          "summary": "Bài trên The New Stack kể một team một năm không tuyển junior vì việc nhỏ đã giao cho agent; thay vào đó họ dựng harness để agent tự kiểm thử trong môi trường dùng xong bỏ trước khi người review. Tác giả thừa nhận vòng senior review code của junior là cách truyền phán đoán kỹ thuật, và làm thí nghiệm nhỏ để xem harness có thay được không.",
+          "apply": "Là tech lead, hãy tự hỏi đội đang đào tạo ai thành senior của ba năm tới; nếu việc nhỏ đã chuyển hết cho agent, cần chủ động giao cho người mới những việc có review và phản hồi thật.",
+          "source": {
+            "title": "The New Stack: AI and junior developer hiring",
+            "url": "https://thenewstack.io/?p=22845052"
+          },
+          "published": "2026-12-01",
+          "kind": "tin"
+        },
+        {
+          "title": "Werner Vogels dự đoán 2027: adversarial testing ở mọi giai đoạn, và kỹ năng đổi model",
+          "summary": "Trong bài dự đoán thường niên, CTO Amazon cho rằng kiểm thử đối kháng sẽ có mặt ở mọi pha phát triển phần mềm, vì kẻ tấn công chạy song song hàng trăm agent với chi phí rất thấp. Ông cũng khuyên tổ chức tập thói quen chuyển đổi giữa các model thay vì gắn chặt vào một model.",
+          "apply": "Đưa một bước red-team (thủ công hoặc bằng agent) vào checklist review thiết kế, và giữ lớp trừu tượng gọi model đủ mỏng để đổi model chỉ là đổi cấu hình.",
+          "source": {
+            "title": "Amazon CTO Werner Vogels' tech predictions for 2027 and beyond",
+            "url": "https://www.aboutamazon.com/news/aws/werner-vogels-tech-predictions-2027"
+          },
+          "published": "2026-11-24",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "Đáng chú ý khác",
+      "items": [
+        {
+          "title": "NSA khuyến cáo đẩy nhanh ngay việc chuyển sang mật mã hậu lượng tử, tám công ty lớn cùng ủng hộ",
+          "summary": "Ngày 2/12, NSA yêu cầu chủ sở hữu và nhà cung cấp cho các hệ thống an ninh quốc gia của Mỹ tăng tốc chuyển sang PQC ngay lập tức. Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI và Oracle ra tuyên bố chung ủng hộ. Stripe cho biết sẽ hỗ trợ trao đổi khoá hậu lượng tử cho dashboard và API trước 31/12/2026. Bước khuyến nghị gần nhất là lên TLS 1.3 và bật cấu hình hậu lượng tử ở nơi đã có sẵn.",
+          "apply": "Lập danh sách endpoint TLS và thư viện mật mã đang dùng (load balancer, service mesh, client HTTP), rồi kiểm tra cái nào đã hỗ trợ trao đổi khoá lai X25519MLKEM768.",
+          "source": {
+            "title": "NSA Urges Immediate Post-Quantum Migration (The Hacker News)",
+            "url": "https://thehackernews.com/2026/12/nsa-urges-immediate-post-quantum.html"
+          },
+          "published": "2026-12-02",
+          "kind": "tin"
+        },
+        {
+          "title": "CVE-2026-139934: lỗi phân quyền trên Azure API Management Classic bị khai thác để lấy secret",
+          "summary": "Lỗi CVSS 9.8 cho phép kẻ tấn công không cần xác thực thực hiện thao tác quản trị, kể cả đọc secret, trên APIM Classic các tier Developer, Basic, Standard, Premium (Consumption và v2 không bị ảnh hưởng). Microsoft đã đóng lỗi phía server từ 19/11 và công bố CVE ngày 3/12, nhưng nói rõ không có bản vá cho khách hàng: secret đã lộ thì vẫn lộ.",
+          "apply": "Nếu dùng APIM Classic, xoay vòng mọi credential lưu trong APIM và các secret Key Vault mà APIM tham chiếu, rồi rà log truy cập backend từ cuối tháng 11.",
+          "source": {
+            "title": "Microsoft Azure flaw exploited to steal customers' API credentials (BleepingComputer)",
+            "url": "https://www.bleepingcomputer.com/news/security/microsoft-azure-flaw-exploited-to-steal-customers-api-credentials/"
+          },
+          "published": "2026-12-03",
+          "kind": "tin"
+        }
+      ]
+    }
+  ],
+  "knowledge": {
+    "title": "PodDisruptionBudget: giữ đủ replica sống khi node bị drain",
+    "body": "Kubernetes phân biệt hai loại gián đoạn: không tự nguyện (node chết, kernel panic) và tự nguyện (drain node để nâng cấp, autoscaler thu hồi node, nâng cấp cluster). PodDisruptionBudget (PDB) chỉ áp dụng cho loại thứ hai: nó cho Eviction API biết tối thiểu bao nhiêu pod phải còn sẵn sàng, hoặc tối đa bao nhiêu pod được phép vắng mặt cùng lúc. Khi kubectl drain hay cluster autoscaler muốn đuổi một pod mà làm vậy sẽ vi phạm PDB, yêu cầu bị từ chối và sẽ được thử lại sau, nên các node được nâng cấp lần lượt thay vì cùng lúc rút hết replica của bạn.\n\nNên dùng maxUnavailable thay vì minAvailable cho Deployment hay scale, vì nó tự đúng khi số replica thay đổi. Cạm bẫy hay gặp: đặt minAvailable bằng đúng số replica, hoặc maxUnavailable: 0, sẽ làm drain treo vô hạn và chặn cả đợt nâng cấp node. Ngoài ra, PDB chỉ đếm pod đã Ready, nên readiness probe phải phản ánh đúng trạng thái. Từ Kubernetes 1.27, unhealthyPodEvictionPolicy: AlwaysAllow cho phép đuổi pod đang không healthy để chúng không kẹt drain.\n\nPDB chỉ có ý nghĩa khi có từ hai replica trở lên và các replica nằm trên node khác nhau (dùng topologySpreadConstraints); một pod duy nhất có PDB chỉ khiến drain bị chặn chứ không làm dịch vụ sẵn sàng hơn.",
+    "example": "apiVersion: policy/v1\nkind: PodDisruptionBudget\nmetadata:\n  name: orders-api\nspec:\n  maxUnavailable: 1\n  unhealthyPodEvictionPolicy: AlwaysAllow\n  selector:\n    matchLabels:\n      app: orders-api\n\n# Kiểm tra: ALLOWED DISRUPTIONS bằng 0 lâu nghĩa là drain sẽ bị chặn\nkubectl get pdb -A"
+  },
+  "sources": [
+    {
+      "title": "TypeScript releases",
+      "url": "https://github.com/microsoft/TypeScript/releases"
+    },
+    {
+      "title": "Valkey releases",
+      "url": "https://github.com/valkey-io/valkey/releases"
+    },
+    {
+      "title": "Supabase says agents now provision 60% of its new databases (Unite.AI)",
+      "url": "https://www.unite.ai/supabase-says-agents-now-provision-60-of-its-new-databases/"
+    },
+    {
+      "title": "CHANGELOG-1.38.md",
+      "url": "https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANGELOG-1.38.md"
+    },
+    {
+      "title": "Helm releases",
+      "url": "https://github.com/helm/helm/releases"
+    },
+    {
+      "title": "Helm security advisories",
+      "url": "https://github.com/helm/helm/security/advisories"
+    },
+    {
+      "title": "OpenAI Evals Shutdown: What Developers Should Move First (TechRepublic)",
+      "url": "https://www.techrepublic.com/article/news-openai-evals-shutdown-promptfoo-migration/"
+    },
+    {
+      "title": "Deprecation notice: Agent Builder (OpenAI Community)",
+      "url": "https://community.openai.com/t/deprecation-notice-agent-builder/1382650"
+    },
+    {
+      "title": "Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+    },
+    {
+      "title": "Static stability using Availability Zones",
+      "url": "https://aws.amazon.com/builders-library/static-stability-using-availability-zones/"
+    },
+    {
+      "title": "Under the hood: Amazon EKS ultra scale clusters",
+      "url": "https://aws.amazon.com/blogs/containers/under-the-hood-amazon-eks-ultra-scale-clusters/"
+    },
+    {
+      "title": "yc-software/qm",
+      "url": "https://github.com/yc-software/qm"
+    },
+    {
+      "title": "kunkundi/crossdesk",
+      "url": "https://github.com/kunkundi/crossdesk"
+    },
+    {
+      "title": "GitHub Trending (weekly)",
+      "url": "https://github.com/trending?since=weekly"
+    },
+    {
+      "title": "The New Stack: AI and junior developer hiring",
+      "url": "https://thenewstack.io/?p=22845052"
+    },
+    {
+      "title": "Amazon CTO Werner Vogels' tech predictions for 2027 and beyond",
+      "url": "https://www.aboutamazon.com/news/aws/werner-vogels-tech-predictions-2027"
+    },
+    {
+      "title": "NSA Urges Immediate Post-Quantum Migration (The Hacker News)",
+      "url": "https://thehackernews.com/2026/12/nsa-urges-immediate-post-quantum.html"
+    },
+    {
+      "title": "Securing internet commerce with post-quantum cryptography (Stripe)",
+      "url": "https://stripe.com/blog/pqc"
+    },
+    {
+      "title": "Microsoft Azure flaw exploited to steal customers' API credentials (BleepingComputer)",
+      "url": "https://www.bleepingcomputer.com/news/security/microsoft-azure-flaw-exploited-to-steal-customers-api-credentials/"
+    },
+    {
+      "title": "Kubernetes Pod Disruption Budgets (tài liệu chính thức)",
+      "url": "https://kubernetes.io/docs/tasks/run-application/configure-pdb/"
+    }
+  ],
+  "generated_at": "2026-12-07T01:27:55Z"
+}
