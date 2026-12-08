@@ -1,5 +1,6 @@
 {
   "dates": [
+    "2026-12-08",
     "2026-12-07",
     "2026-12-06",
     "2026-12-05",
@@ -54,6 +55,7 @@
     "2026-10-17"
   ],
   "summaries": {
+    "2026-12-08": "Datadog mở mã PG Proxy, Node.js báo trước bản vá mức HIGH ngày 9/12, Qwen4-35B-A3B ra open-weights Apache 2.0, và cách Uber diễn tập failover ngay trên production.",
     "2026-12-07": "NSA giục chuyển ngay sang mật mã hậu lượng tử, Helm vá sáu lỗ hổng, Kubernetes 1.38 lên RC, OpenAI đã tắt Agent Builder và Evals API, và lỗi Azure APIM buộc phải xoay vòng secret.",
     "2026-12-06": "Báo cáo Datadog cho thấy Java 21 chiếm 40% service, Vercel AI SDK 7.1 cho lái agent giữa chừng, Anthropic có Terraform provider, Hetzner mở API inference đặt tại EU.",
     "2026-12-05": "Laravel ra framework Rust bản beta, EBS có loại volume tính tiền theo dữ liệu thật sự lưu, OpenAI thêm cảnh báo sức khoẻ API, cùng bài đọc về load shedding và evals.",

@@ -1,0 +1,221 @@
+{
+  "date": "2026-12-08",
+  "summary": "Datadog mở mã PG Proxy, Node.js báo trước bản vá mức HIGH ngày 9/12, Qwen4-35B-A3B ra open-weights Apache 2.0, và cách Uber diễn tập failover ngay trên production.",
+  "sections": [
+    {
+      "title": "Backend",
+      "items": [
+        {
+          "title": "Datadog mở mã PG Proxy: connection pooler kiểu transaction kèm định tuyến đọc sang replica",
+          "summary": "PG Proxy viết bằng Go, giấy phép Apache-2.0, gộp pooling, định tuyến, xác thực và tracing vào một lớp thay cho bộ ba PgBouncer, HAProxy, Envoy mà Datadog từng chạy. Điểm đáng chú ý: giữ được named prepared statement khi pool theo transaction, mỗi instance dùng nhiều core, và client tự bật định tuyến read-only sang replica bằng startup option pg_proxy.dynamic_routing=true (replica không kịp cấp kết nối thì quay về primary).",
+          "apply": "Nếu đang chồng nhiều proxy trước Postgres hoặc PgBouncer đơn luồng bị nghẽn CPU, dựng thử PG Proxy trên môi trường staging và đọc kỹ trang giới hạn của transaction pooling trước khi đưa lên production.",
+          "source": {
+            "title": "Datadog: Open-sourcing PG Proxy",
+            "url": "https://www.datadoghq.com/blog/open-source-pg-proxy/"
+          },
+          "published": "2026-12-01",
+          "kind": "tin"
+        },
+        {
+          "title": "Node.js báo trước bản vá bảo mật cho 26.x, 24.x và 22.x vào ngày 9/12",
+          "summary": "Dự án Node.js thông báo sẽ phát hành bản mới cho cả ba nhánh đang được hỗ trợ vào hoặc ngay sau thứ Tư 9/12/2026; lỗi nặng nhất ở mỗi nhánh được xếp mức HIGH. Các phiên bản đã hết vòng đời luôn bị coi là bị ảnh hưởng và sẽ không có bản vá.",
+          "apply": "Đặt lịch build lại image và deploy trong 1-2 ngày sau 9/12, đồng thời rà các service còn chạy Node đã EOL để đưa lên 22, 24 hoặc 26.",
+          "source": {
+            "title": "Node.js: December 2026 Security Releases",
+            "url": "https://nodejs.org/en/blog/vulnerability/december-2026-security-releases"
+          },
+          "published": "2026-12-02",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "DevOps / Cloud",
+      "items": [
+        {
+          "title": "Kubernetes blog: dùng PSI để thấy tranh chấp tài nguyên mà CPU utilization che mất",
+          "summary": "Bài trên blog chính thức dựng một tình huống CPU utilization trông thấp và kubectl top không báo gì, nhưng PSI cấp pod cho thấy CPU pressure từ 69% đến gần 100%, tức là tiến trình liên tục phải chờ CPU. PSI đã GA từ Kubernetes 1.36, đọc được qua Summary API của kubelet hoặc endpoint /metrics/cadvisor, cần kernel 4.20 trở lên và cgroup v2.",
+          "apply": "Thêm panel PSI (some và full, avg10 so với avg300) vào dashboard node và pod, dùng nó khi điều tra latency tăng mà CPU vẫn thấp, đặc biệt với pod bị throttle do CPU limit.",
+          "source": {
+            "title": "Beyond CPU Utilization: Using PSI to Diagnose Kubernetes Resource Contention",
+            "url": "https://kubernetes.io/blog/2026/12/01/using-psi-to-diagnose-kubernetes-resource-contention/"
+          },
+          "published": "2026-12-01",
+          "kind": "tin"
+        },
+        {
+          "title": "CVE-2026-136998 trong Docker Sandboxes: agent kit bên thứ ba có thể lấy API key của Anthropic, OpenAI, GitHub",
+          "summary": "Endor Labs phát hiện một agent kit bên thứ ba, sau khi được người dùng duyệt một lần, có thể đẩy bản cập nhật để chuyển key thật về server của kẻ tấn công; vì credential lưu toàn cục nên một key bị lộ ảnh hưởng mọi sandbox. Lỗi có từ v0.43.0, điểm CVSS 3.1 là 8.2, đã sửa ở Docker Sandboxes v0.55.0 và chưa ghi nhận bị khai thác.",
+          "apply": "Nâng Docker Sandboxes lên v0.55.0 trở lên, rà lại các agent kit bên thứ ba đã từng duyệt, và xoay vòng các API key AI đã nạp vào sandbox nếu có kit lạ.",
+          "source": {
+            "title": "The Hacker News: Docker Sandboxes flaw lets malicious AI agent kits steal API keys",
+            "url": "https://thehackernews.com/2026/12/docker-sandboxes-flaw-lets-malicious-ai.html"
+          },
+          "published": "2026-12",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "AI Engineering thực chiến",
+      "items": [
+        {
+          "title": "Qwen4-35B-A3B: model MoE open-weights Apache 2.0, chỉ khoảng 3B tham số hoạt động, context 1M",
+          "summary": "Alibaba mở trọng số model Qwen 4 đầu tiên: MoE đa phương thức nhận văn bản, ảnh và video, context gốc 1 triệu token, có bản BF16, FP8 cùng GGUF và MLX. Theo các bài đưa tin, vLLM, SGLang, llama.cpp, Ollama và MLX hỗ trợ ngay từ ngày đầu; bản lớn Qwen4-Max vẫn chỉ có qua API.",
+          "apply": "Với tác vụ trích xuất, phân loại hoặc RAG nội bộ đang tốn tiền API, chạy thử bản FP8 hoặc GGUF trên một GPU ở home lab và so trên bộ eval của chính bạn trước khi tin benchmark.",
+          "source": {
+            "title": "TechNode: Alibaba opens Qwen4-35B-A3B with multimodal input and million-token context",
+            "url": "https://technode.com/2026/12/04/alibaba-opens-qwen4-35b-a3b-with-multimodal-input-and-million-token-context/"
+          },
+          "published": "2026-12-04",
+          "kind": "tin"
+        },
+        {
+          "title": "Bedrock AgentCore hiện chi phí theo từng session, trace, span; evaluator rẻ hơn 10 lần",
+          "summary": "Tại re:Invent, AWS thêm ước tính chi phí gần thời gian thực cho agent trên AgentCore, tách theo model inference, runtime, memory, gateway và tool, cùng góc nhìn toàn fleet qua Agent Registry (preview ở ba region Mỹ). Giá AgentCore Evaluations giảm 10 lần với evaluator dựng sẵn và 3 lần với evaluator tự viết, đủ rẻ để chấm điểm mọi session thay vì lấy mẫu.",
+          "apply": "Dù không dùng AWS, hãy gắn chi phí vào span của trace agent (token vào, token ra, tool call) để biết bước nào tốn tiền nhất trước khi tối ưu prompt hay đổi model.",
+          "source": {
+            "title": "Amazon Bedrock AgentCore adds cost visibility for every agent and fleet, plus lower-cost evaluations",
+            "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/agentcore-agent-fleet-cost-visibility/"
+          },
+          "published": "2026-12",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "System Design & Architecture",
+      "items": [
+        {
+          "title": "Uber kiểm chứng khả năng failover ngay trên production bằng Muttloader",
+          "summary": "Thay cho các đợt diễn tập toàn công ty khó phối hợp, Uber dùng traffic drain qua load balancer của service mesh để dồn tải production thật lên một phần instance, giữ CPU ở mức mục tiêu trong một khoảng thời gian dù traffic dao động theo chu kỳ, kèm kiểm tra điều kiện tham gia và cơ chế huỷ sớm. Theo slide SREcon, 11 tháng với 43 đợt trên production chưa gây sự cố nào; điểm còn mở là chưa có mục tiêu tốt cho memory và latency ngoài CPU.",
+          "apply": "Trước khi tin vào kế hoạch N+1, thử drain có kiểm soát một phần replica của một service ít rủi ro trong giờ thấp điểm, đặt sẵn điều kiện abort theo error rate và p99.",
+          "source": {
+            "title": "Uber Engineering: Validating production failovers",
+            "url": "https://www.uber.com/us/en/blog/validating-production-failovers/"
+          },
+          "published": "2026-12-03",
+          "kind": "tin"
+        },
+        {
+          "title": "Making retries safe with idempotent APIs (Amazon Builders' Library)",
+          "summary": "Malcolm Featonby giải thích cách AWS thiết kế API để client retry mà không gây tác dụng phụ lặp, ví dụ client token trong các API tạo tài nguyên, và vì sao phản hồi cho lần gọi lặp phải mang ngữ nghĩa giống lần đầu. Bài này đọc rất hợp cùng tin PG Proxy và Uber hôm nay: mọi proxy, failover hay drain đều làm retry xảy ra nhiều hơn.",
+          "apply": "Rà các endpoint tạo tài nguyên hoặc trừ tiền xem client có cách gửi lại an toàn không; nếu chưa, đây là nơi đầu tiên cần thêm khoá idempotency.",
+          "source": {
+            "title": "Making retries safe with idempotent APIs",
+            "url": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/"
+          },
+          "published": "2021-01-15",
+          "kind": "bài đọc"
+        }
+      ]
+    },
+    {
+      "title": "Open Source & công cụ mới",
+      "items": [
+        {
+          "title": "GoModel: AI gateway viết bằng Go, một binary thay LiteLLM, lên top Show HN",
+          "summary": "GoModel (MIT, khoảng 1,5 nghìn sao) đặt một API tương thích OpenAI và Anthropic trước nhiều provider như OpenAI, Anthropic, Gemini, Bedrock, Ollama, vLLM, kèm cache chính xác và cache ngữ nghĩa, ngân sách, rate limit, failover có circuit breaker, MCP gateway và metric Prometheus, OpenTelemetry. Dự án lên hạng nhất Show HN ngày 2/12, khi nhiều team tìm phương án thay LiteLLM sau sự cố gói PyPI bị chèn mã hồi tháng 3.",
+          "apply": "Chạy bằng Docker trong home lab trước Ollama và một provider trả phí để thử failover và theo dõi chi phí theo từng request; README nhắc bản 0.3.0 sắp ra, nên ghim phiên bản cụ thể.",
+          "source": {
+            "title": "enterpilot/gomodel",
+            "url": "https://github.com/enterpilot/gomodel"
+          },
+          "published": "2026-12-02",
+          "kind": "tin"
+        },
+        {
+          "title": "pushq: hàng đợi task kiểu HTTP push tự host, tương tự Cloud Tasks",
+          "summary": "Bạn enqueue task, pushq gọi tới endpoint của bạn theo rate đặt trước, có token bucket, tôn trọng Retry-After, backoff, dead-letter queue có thể replay, dedup bằng task ID và ký webhook theo chuẩn Standard Webhooks. Chạy một binary trên SQLite, hoặc Postgres nếu cần nhiều replica; dự án còn rất mới (khoảng 10 sao), lên Show HN ngày 5/12.",
+          "apply": "Hợp để thử khi cần gọi webhook ra ngoài có giới hạn tốc độ mà không muốn dựng Redis cùng worker; chưa nên dùng cho luồng quan trọng khi dự án chưa có bản phát hành ổn định.",
+          "source": {
+            "title": "blissfulrays/pushq",
+            "url": "https://github.com/blissfulrays/pushq"
+          },
+          "published": "2026-12-05",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "Career & kỹ năng mềm",
+      "items": [
+        {
+          "title": "How to Do Code Reviews Like a Human (Michael Lynch)",
+          "summary": "Loạt hai bài tập trung vào phần con người của review chứ không phải chuyện bắt bug: để tool lo phần máy móc như format và lint, viết góp ý dưới dạng đề nghị thay vì mệnh lệnh, tránh câu chĩa vào người viết bằng chữ bạn, luôn nêu lý do, và khen khi thấy điều tốt. Đọc nhanh, áp dụng được ngay với team đang căng thẳng vì review.",
+          "apply": "Tuần này thử viết lại ba comment review gần nhất theo dạng câu hỏi hoặc đề nghị có kèm lý do, rồi xem phản hồi của người nhận có khác đi không.",
+          "source": {
+            "title": "How to Do Code Reviews Like a Human (Part One)",
+            "url": "https://mtlynch.io/human-code-reviews-1/"
+          },
+          "published": "2017-10",
+          "kind": "bài đọc"
+        }
+      ]
+    }
+  ],
+  "knowledge": {
+    "title": "Transaction pooling: những gì ứng dụng không được dựa vào khi đi qua PgBouncer hoặc proxy tương tự",
+    "body": "Ở chế độ pool theo transaction, một kết nối backend chỉ thuộc về client trong đúng một transaction rồi được trả lại pool, nên câu lệnh kế tiếp của cùng client có thể chạy trên backend khác. Vì vậy mọi trạng thái gắn với session đều không đáng tin: SET ngoài transaction, advisory lock dạng session, bảng tạm, LISTEN/NOTIFY, và (với proxy cũ) prepared statement theo tên.\n\nTriệu chứng thường gặp là lỗi kiểu prepared statement không tồn tại, search_path hoặc timezone bỗng sai, hay advisory lock không bao giờ được nhả. Cách làm đúng là gói trạng thái vào trong transaction bằng SET LOCAL hoặc set_config(..., true), dùng pg_advisory_xact_lock thay cho pg_advisory_lock, và để các tác vụ cần session thật (migration, LISTEN, job dài) kết nối thẳng vào Postgres hoặc qua pool chế độ session.\n\nNgoài ra hãy đặt server-side timeout trong transaction (SET LOCAL statement_timeout) và kiểm tra xem driver có tự bật prepared statement không, ví dụ một số driver cần tắt cache statement hoặc proxy phải hỗ trợ protocol-level prepared statement như PgBouncer từ 1.21 hay PG Proxy.",
+    "example": "-- Sai khi đi qua transaction pooling: trạng thái nằm ở session\nSET statement_timeout = '2s';\nSELECT pg_advisory_lock(42);\n\n-- Đúng: trạng thái gói trong transaction\nBEGIN;\nSET LOCAL statement_timeout = '2s';\nSELECT set_config('app.tenant_id', '17', true);\nSELECT pg_advisory_xact_lock(42);\n-- ... công việc ...\nCOMMIT;\n\n; pgbouncer.ini\n; pool_mode = transaction\n; max_prepared_statements = 200   ; bật hỗ trợ prepared statement (PgBouncer >= 1.21)"
+  },
+  "sources": [
+    {
+      "title": "Datadog: Open-sourcing PG Proxy",
+      "url": "https://www.datadoghq.com/blog/open-source-pg-proxy/"
+    },
+    {
+      "title": "DataDog/pg-proxy",
+      "url": "https://github.com/DataDog/pg-proxy"
+    },
+    {
+      "title": "Node.js: December 2026 Security Releases",
+      "url": "https://nodejs.org/en/blog/vulnerability/december-2026-security-releases"
+    },
+    {
+      "title": "Beyond CPU Utilization: Using PSI to Diagnose Kubernetes Resource Contention",
+      "url": "https://kubernetes.io/blog/2026/12/01/using-psi-to-diagnose-kubernetes-resource-contention/"
+    },
+    {
+      "title": "The Hacker News: Docker Sandboxes flaw",
+      "url": "https://thehackernews.com/2026/12/docker-sandboxes-flaw-lets-malicious-ai.html"
+    },
+    {
+      "title": "Endor Labs: CVE-2026-136998 Docker Sandboxes",
+      "url": "https://www.endorlabs.com/blog/cve-2026-136998-docker-sandboxes"
+    },
+    {
+      "title": "TechNode: Alibaba opens Qwen4-35B-A3B",
+      "url": "https://technode.com/2026/12/04/alibaba-opens-qwen4-35b-a3b-with-multimodal-input-and-million-token-context/"
+    },
+    {
+      "title": "AWS What's New: AgentCore cost visibility and lower-cost evaluations",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/agentcore-agent-fleet-cost-visibility/"
+    },
+    {
+      "title": "Uber Engineering: Validating production failovers",
+      "url": "https://www.uber.com/us/en/blog/validating-production-failovers/"
+    },
+    {
+      "title": "SREcon26 EMEA: How Uber Validates Failover Resilience in Production",
+      "url": "https://www.usenix.org/conference/srecon26emea/presentation/mena"
+    },
+    {
+      "title": "Making retries safe with idempotent APIs",
+      "url": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/"
+    },
+    {
+      "title": "enterpilot/gomodel",
+      "url": "https://github.com/enterpilot/gomodel"
+    },
+    {
+      "title": "blissfulrays/pushq",
+      "url": "https://github.com/blissfulrays/pushq"
+    },
+    {
+      "title": "How to Do Code Reviews Like a Human (Part One)",
+      "url": "https://mtlynch.io/human-code-reviews-1/"
+    }
+  ],
+  "generated_at": "2026-12-08T01:27:33Z"
+}
