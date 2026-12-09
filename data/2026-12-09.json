@@ -1,0 +1,209 @@
+{
+  "date": "2026-12-09",
+  "summary": "Meta trao Velox cho Linux Foundation, agent của Meta tìm ra tiết kiệm nhanh hơn khả năng kiểm chứng, Kubernetes 1.38 thêm nén object trong etcd, và Ai2 mở toàn bộ công thức huấn luyện web agent MolmoWeb 2.",
+  "sections": [
+    {
+      "title": "Backend",
+      "items": [
+        {
+          "title": "Meta trao Velox cho Linux Foundation, sẽ có Velox Foundation trung lập",
+          "summary": "Velox là engine thực thi truy vấn viết bằng C++ (join, sort, aggregate theo kiểu vectorized) mà Meta mở mã từ 2022; ngày 7/12 Meta chuyển nó sang Linux Foundation, kèm kế hoạch lập Velox Foundation với Google, Microsoft, IBM, Nvidia, Uber và Ant Group cùng ủng hộ. IBM cho biết watsonx.data đang chạy trên Velox, nên đây không còn là dự án nội bộ của riêng Meta.",
+          "apply": "Nếu team đang dùng Presto/Prestissimo, Spark với Gluten hoặc tự dựng engine trên Arrow, đây là tín hiệu Velox sẽ ổn định về quản trị lâu dài; đáng đưa vào danh sách theo dõi khi tính đường tăng tốc truy vấn cho data platform.",
+          "source": {
+            "title": "Google, Microsoft, and Nvidia already use Velox to speed up data processing. Now, Meta's handing it to the Linux Foundation (The New Stack)",
+            "url": "https://thenewstack.io/meta-velox-linux-foundation/"
+          },
+          "published": "2026-12-07",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "DevOps / Cloud",
+      "items": [
+        {
+          "title": "Kubernetes 1.38 nhìn từ góc bảo mật: nén object trong etcd, probe gRPC có TLS, cgroup ghi được cho container không đặc quyền",
+          "summary": "Sysdig điểm lại 18 trên 69 enhancement của bản 1.38 (dự kiến GA ngày 16/12) có liên quan đến bảo mật. Đáng chú ý: probe gRPC hỗ trợ TLS lên beta và bật mặc định, nén object trong etcd ở mức alpha giúp giảm kích thước database và rút ngắn backup, restore, và cgroup ghi được cho container không đặc quyền ở mức alpha.",
+          "apply": "Nếu đang phải dùng sidecar hoặc exec probe chỉ để health check gRPC server bắt TLS, lên kế hoạch chuyển sang probe gRPC gốc sau khi nâng 1.38.",
+          "source": {
+            "title": "Kubernetes 1.38 – New security features (Sysdig)",
+            "url": "https://www.sysdig.com/blog/kubernetes-1-38-new-security-features"
+          },
+          "published": "2026-12-03",
+          "kind": "tin"
+        },
+        {
+          "title": "OpenTelemetry phát hành gói Linux có ký số tại packages.opentelemetry.io",
+          "summary": "Dự án chuyển các gói .deb và .rpm (Collector và các agent) sang domain riêng packages.opentelemetry.io, có chữ ký, và mỗi gói phát hành độc lập khi upstream ra bản mới. Các repository cũ trên GitHub Pages đã bị ngừng.",
+          "apply": "Nếu Ansible, cloud-init hay Dockerfile đang trỏ vào repo GitHub Pages cũ, đổi sang nguồn mới và bật kiểm tra chữ ký trước khi pipeline cài đặt bắt đầu lỗi.",
+          "source": {
+            "title": "Signed OpenTelemetry packages for Linux, now at packages.opentelemetry.io",
+            "url": "https://opentelemetry.io/blog/2026/packages-opentelemetry-io/"
+          },
+          "published": "2026-12-08",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "AI Engineering thực chiến",
+      "items": [
+        {
+          "title": "vLLM Semantic Router v0.5 Ariadne: gom cấu hình định tuyến model, guard PII và jailbreak mặc định fail closed",
+          "summary": "Router đứng trước nhiều model để chọn model theo từng request. Bản v0.5 là breaking release: một schema cấu hình duy nhất, thông tin model đặt dưới providers, thuật toán escalate thay cho confidence và cascade, luật PII đọc được cả kết quả tool call, và các luật PII, jailbreak mặc định chặn khi lỗi thay vì cho qua.",
+          "apply": "Nếu đang tự viết logic chọn model rẻ trước rồi leo lên model mạnh, đọc cách v0.5 mô hình hoá escalate trước khi tự xây tiếp; nếu đã dùng v0.4 thì chạy lệnh migrate cấu hình trên môi trường thử trước.",
+          "source": {
+            "title": "vLLM Semantic Router v0.5 Ariadne: Routing the World's Intelligence",
+            "url": "https://vllm.ai/blog/2026-12-02-v0.5-vllm-sr-ariadne-release"
+          },
+          "published": "2026-12-02",
+          "kind": "tin"
+        },
+        {
+          "title": "Ai2 ra MolmoWeb 2: web agent thị giác 4B, 9B, 27B kèm dữ liệu, code huấn luyện và harness đánh giá",
+          "summary": "MolmoWeb 2 điều khiển trình duyệt bằng ảnh chụp màn hình, xây trên Qwen3.5, qua hai giai đoạn SFT rồi RL trên website thật; bản 27B tự báo đạt 75,3% trên Online-Mind2Web. Điểm khác biệt là Ai2 công bố cả khoảng 34.000 trajectory huấn luyện, pipeline sinh dữ liệu và code RL, không chỉ trọng số.",
+          "apply": "Bản 4B đủ nhỏ để thử tự host cho tác vụ tự động hoá form hoặc kiểm thử UI nội bộ; dùng harness đánh giá đi kèm để đo trên luồng thật của bạn thay vì tin benchmark tự báo.",
+          "source": {
+            "title": "Ai2 releases MolmoWeb 2 with open training recipe for web agents (Unite.AI)",
+            "url": "https://unite.ai/ai2-releases-molmoweb-2-with-open-training-recipe-for-web-agents"
+          },
+          "published": "2026-12-02",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "System Design & Architecture",
+      "items": [
+        {
+          "title": "Meta dùng agent tối ưu fleet inference quảng cáo, và nút cổ chai chuyển sang khâu kiểm chứng",
+          "summary": "Ads Serving Efficiency Agent (ASEA) là agent điều phối, mã hoá kinh nghiệm của kỹ sư thành luật để đề xuất thay đổi autoscaling, routing, kích thước container và topology, đồng thời tự rà soát các thay đổi cấu hình sau khi lên production để bắt regression. Trong bốn tháng đầu, ASEA đóng góp khoảng hai phần ba mục tiêu tiết kiệm capacity; bài học chính là tìm ra cơ hội thì nhanh, còn kiểm chứng an toàn mới là phần chậm.",
+          "apply": "Khi đưa agent vào vận hành hạ tầng, thiết kế pipeline kiểm chứng (canary, so sánh metric, rollback tự động) trước, tách khỏi agent đề xuất; nếu không, đề xuất sẽ dồn ứ chờ người duyệt.",
+          "source": {
+            "title": "From Domain Expertise to AI Agents: Scaling Ads Inference Fleet Optimization at Meta",
+            "url": "https://engineering.fb.com/2026/12/07/ml-applications/from-domain-expertise-to-ai-agents-scaling-ads-inference-fleet-optimization-at-meta/"
+          },
+          "published": "2026-12-07",
+          "kind": "tin"
+        },
+        {
+          "title": "Caching challenges and strategies (Amazon Builders' Library)",
+          "summary": "Bài kinh điển về những gì Amazon học được khi đặt cache trước dịch vụ: chọn cache inline hay side cache, cache cục bộ hay cache dùng chung, xử lý dữ liệu cũ, và nguy cơ khi cache lạnh sau sự cố làm dịch vụ phía sau bị dồn tải gấp nhiều lần bình thường. Điểm hay là coi cache như một dependency có chế độ lỗi riêng, không phải một lớp tăng tốc miễn phí.",
+          "apply": "Với mỗi cache trong hệ thống, trả lời được câu hỏi: nếu hit rate rơi về 0 trong 10 phút thì database có chịu nổi không; nếu không, cần giới hạn tải hoặc làm ấm cache trước khi gặp sự cố.",
+          "source": {
+            "title": "Caching challenges and strategies",
+            "url": "https://aws.amazon.com/builders-library/caching-challenges-and-strategies/"
+          },
+          "published": "2019-12",
+          "kind": "bài đọc"
+        }
+      ]
+    },
+    {
+      "title": "Open Source & công cụ mới",
+      "items": [
+        {
+          "title": "Proxmox VE 9.3: quản lý SAN tập trung, snapshot trên LVM dùng chung, guest giữ danh tính khi migrate",
+          "summary": "Bản 9.3 dựa trên Debian 13.8, kernel 7.0 mặc định, QEMU 11.1, LXC 7.0, ZFS 2.4. Snapshot dạng volume chain trên LVM thick (kể cả LVM dùng chung trên iSCSI, Fibre Channel) được hỗ trợ production, cấu hình multipath gom về một chỗ, thêm API Access Log, lịch sử APT và chế độ bảo trì cho HA.",
+          "apply": "Home lab đang ở 9.2 nâng được qua apt hoặc GUI; ai còn ở 8.4 với Ceph Reef phải lên Ceph Squid trước, và lưu ý VE 8 đã hết vòng đời.",
+          "source": {
+            "title": "Proxmox Virtual Environment 9.3 with focus on improved Enterprise storage experience",
+            "url": "https://proxmox.com/en/about/company-details/press-releases/proxmox-virtual-environment-9-3"
+          },
+          "published": "2026-11-25",
+          "kind": "tin"
+        },
+        {
+          "title": "Garage v2.6.0: object storage tương thích S3 có web admin chính thức và Helm chart",
+          "summary": "Garage là object storage phân tán viết bằng Rust, nhẹ, hợp chạy trên vài node yếu, nhiều người chuyển sang sau khi MinIO thu hẹp bản cộng đồng. Bản 2.6.0 thêm giao diện quản trị chạy trên cổng admin API (mặc định 3903), đăng nhập bằng admin token, cùng Helm chart chính thức; dự án cũng mở beta v3.0.0.",
+          "apply": "Thử dựng Garage ba node trên home lab làm backend cho backup restic hoặc Loki, rồi dùng web admin để quản lý bucket và key thay cho CLI.",
+          "source": {
+            "title": "Self-Host Weekly (4 December 2026)",
+            "url": "https://selfh.st/weekly/2026-12-04/"
+          },
+          "published": "2026-11-25",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "Career & kỹ năng mềm",
+      "items": [
+        {
+          "title": "Kỹ sư giỏi nhất lại gặp khó khi làm manager: ba góc nhìn để chẩn đoán",
+          "summary": "Bài viết đi từ một tình huống quen: người dẫn dắt kỹ thuật thành công trong một dự án chuyển đổi được giao xây team, rồi chật vật. Tác giả đưa ra ba lăng kính để tách xem vấn đề nằm ở kỹ năng, ở kỳ vọng vai trò hay ở bối cảnh, thay vì kết luận vội rằng người đó không hợp quản lý.",
+          "apply": "Nếu bạn vừa được giao quản lý, liệt kê những việc trước đây khiến bạn được đánh giá cao và đánh dấu việc nào giờ nên giao lại cho team.",
+          "source": {
+            "title": "Your best engineer is struggling as a manager. Now what? (High-Impact Engineering)",
+            "url": "https://highimpactengineering.substack.com/p/your-best-engineer-is-struggling"
+          },
+          "published": "2026-12-07",
+          "kind": "tin"
+        },
+        {
+          "title": "The engineering manager role is splitting in two (LeadDev)",
+          "summary": "LeadDev cho rằng vai trò EM đang tách thành hai hướng: tech lead manager vẫn viết code, và manager quản nhiều team với span rộng. Đọc cùng bối cảnh Coinbase làm phẳng tổ chức, mỗi lead quản từ 15 người trở lên, bài giúp hình dung mình đang được kỳ vọng theo hướng nào.",
+          "apply": "Khi thảo luận lộ trình với sếp, hỏi thẳng vai trò kế tiếp là TLM hay EM nhiều team, vì hai hướng cần rèn kỹ năng rất khác nhau.",
+          "source": {
+            "title": "The engineering manager role is splitting in two",
+            "url": "https://leaddev.com/career-development/the-engineering-manager-role-is-splitting-in-two"
+          },
+          "published": "2026-06",
+          "kind": "bài đọc"
+        }
+      ]
+    }
+  ],
+  "knowledge": {
+    "title": "Covering index và index-only scan trong PostgreSQL",
+    "body": "Một truy vấn dùng index thông thường vẫn phải nhảy sang heap (bảng gốc) để lấy các cột không có trong index; với nhiều dòng, phần đọc heap ngẫu nhiên này thường đắt hơn cả việc duyệt index. Covering index chứa đủ mọi cột mà truy vấn cần, nên planner có thể chọn Index Only Scan và bỏ qua heap.\n\nTừ PostgreSQL 11 có thể thêm cột chỉ để mang theo bằng INCLUDE: các cột này không tham gia sắp xếp hay ràng buộc unique, nên index gọn hơn so với nhét hết vào key. Đặt cột dùng để lọc và sắp xếp vào key, cột chỉ cần trả về vào INCLUDE.\n\nIndex-only scan chỉ thật sự bỏ qua heap khi visibility map đánh dấu trang là all-visible, tức là phụ thuộc VACUUM. Xem dòng Heap Fetches trong EXPLAIN ANALYZE: số này cao nghĩa là autovacuum chưa theo kịp và lợi ích bị mất. Đừng biến mọi index thành covering index, vì mỗi cột thêm vào làm index to hơn và ghi chậm hơn; chỉ làm cho truy vấn nóng.",
+    "example": "-- Truy vấn nóng: danh sách đơn gần nhất của một khách\nSELECT created_at, status, total\nFROM orders\nWHERE customer_id = $1\nORDER BY created_at DESC\nLIMIT 20;\n\nCREATE INDEX CONCURRENTLY orders_customer_created_idx\n  ON orders (customer_id, created_at DESC)\n  INCLUDE (status, total);\n\nEXPLAIN (ANALYZE, BUFFERS) ...\n-- Mong đợi: Index Only Scan using orders_customer_created_idx\n--           Heap Fetches: 0"
+  },
+  "sources": [
+    {
+      "title": "Google, Microsoft, and Nvidia already use Velox to speed up data processing. Now, Meta's handing it to the Linux Foundation (The New Stack)",
+      "url": "https://thenewstack.io/meta-velox-linux-foundation/"
+    },
+    {
+      "title": "Kubernetes 1.38 – New security features (Sysdig)",
+      "url": "https://www.sysdig.com/blog/kubernetes-1-38-new-security-features"
+    },
+    {
+      "title": "Signed OpenTelemetry packages for Linux, now at packages.opentelemetry.io",
+      "url": "https://opentelemetry.io/blog/2026/packages-opentelemetry-io/"
+    },
+    {
+      "title": "vLLM Semantic Router v0.5 Ariadne: Routing the World's Intelligence",
+      "url": "https://vllm.ai/blog/2026-12-02-v0.5-vllm-sr-ariadne-release"
+    },
+    {
+      "title": "Ai2 releases MolmoWeb 2 with open training recipe for web agents (Unite.AI)",
+      "url": "https://unite.ai/ai2-releases-molmoweb-2-with-open-training-recipe-for-web-agents"
+    },
+    {
+      "title": "From Domain Expertise to AI Agents: Scaling Ads Inference Fleet Optimization at Meta",
+      "url": "https://engineering.fb.com/2026/12/07/ml-applications/from-domain-expertise-to-ai-agents-scaling-ads-inference-fleet-optimization-at-meta/"
+    },
+    {
+      "title": "Caching challenges and strategies",
+      "url": "https://aws.amazon.com/builders-library/caching-challenges-and-strategies/"
+    },
+    {
+      "title": "Proxmox Virtual Environment 9.3 with focus on improved Enterprise storage experience",
+      "url": "https://proxmox.com/en/about/company-details/press-releases/proxmox-virtual-environment-9-3"
+    },
+    {
+      "title": "Self-Host Weekly (4 December 2026)",
+      "url": "https://selfh.st/weekly/2026-12-04/"
+    },
+    {
+      "title": "Your best engineer is struggling as a manager. Now what? (High-Impact Engineering)",
+      "url": "https://highimpactengineering.substack.com/p/your-best-engineer-is-struggling"
+    },
+    {
+      "title": "The engineering manager role is splitting in two",
+      "url": "https://leaddev.com/career-development/the-engineering-manager-role-is-splitting-in-two"
+    }
+  ],
+  "generated_at": "2026-12-09T01:25:31Z"
+}

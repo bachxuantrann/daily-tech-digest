@@ -1,5 +1,6 @@
 {
   "dates": [
+    "2026-12-09",
     "2026-12-08",
     "2026-12-07",
     "2026-12-06",
@@ -55,6 +56,7 @@
     "2026-10-17"
   ],
   "summaries": {
+    "2026-12-09": "Meta trao Velox cho Linux Foundation, agent của Meta tìm ra tiết kiệm nhanh hơn khả năng kiểm chứng, Kubernetes 1.38 thêm nén object trong etcd, và Ai2 mở toàn bộ công thức huấn luyện web agent MolmoWeb 2.",
     "2026-12-08": "Datadog mở mã PG Proxy, Node.js báo trước bản vá mức HIGH ngày 9/12, Qwen4-35B-A3B ra open-weights Apache 2.0, và cách Uber diễn tập failover ngay trên production.",
     "2026-12-07": "NSA giục chuyển ngay sang mật mã hậu lượng tử, Helm vá sáu lỗ hổng, Kubernetes 1.38 lên RC, OpenAI đã tắt Agent Builder và Evals API, và lỗi Azure APIM buộc phải xoay vòng secret.",
     "2026-12-06": "Báo cáo Datadog cho thấy Java 21 chiếm 40% service, Vercel AI SDK 7.1 cho lái agent giữa chừng, Anthropic có Terraform provider, Hetzner mở API inference đặt tại EU.",
