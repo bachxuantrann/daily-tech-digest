@@ -1,0 +1,218 @@
+{
+  "date": "2026-12-10",
+  "summary": "Node.js vá 17 CVE trên cả ba nhánh LTS, Claude API có async tool cho tác vụ chậm, và HashiCorp đóng băng release sau khi bị lấy cắp khoá ký trong CI.",
+  "sections": [
+    {
+      "title": "Backend",
+      "items": [
+        {
+          "title": "Node.js 26.15.0, 24.24.0 và 22.24.0: bản bảo mật vá 17 CVE, phần lớn nằm ở TLS và HTTP/2",
+          "summary": "Bản phát hành ngày 9/12 sửa 4 lỗi mức cao: use-after-free trong HTTP/2 khi stream bị reset giữa chừng, socket.authorized vẫn true sau khi TLS renegotiate sang client cert không tin cậy, hostname IPv6 trong ngoặc vuông bỏ qua kiểm tra IP SAN, và public key PEM có header mã hoá làm event loop chờ passphrase. Nhiều CVE mức trung bình là bản vá bổ sung cho lỗi đã vá chưa trọn trước đó; kèm OpenSSL 3.5.10, undici 8.14.1, llhttp 9.5.0.",
+          "apply": "Ưu tiên nâng các service dùng mTLS, SNI context riêng hoặc HTTP/2 server; nếu dùng cấu hình ca: [] hay crl cho từng SNI thì kiểm thử lại vì hành vi cũ chính là lỗ hổng.",
+          "source": {
+            "title": "Node.js v26.15.0 (Current) release notes",
+            "url": "https://nodejs.org/en/blog/release/v26.15.0"
+          },
+          "published": "2026-12-09",
+          "kind": "tin"
+        },
+        {
+          "title": "How Discord Stores Trillions of Messages",
+          "summary": "Discord kể lại việc chuyển cụm lưu tin nhắn từ Cassandra sang ScyllaDB và đặt một lớp data service viết bằng Rust phía trước để gom các request đọc trùng nhau (request coalescing), nhờ đó hot partition không còn kéo sập cả cụm. Bài cũng mô tả cách họ migrate hàng nghìn tỷ dòng mà không dừng dịch vụ.",
+          "apply": "Khi một key nóng làm quá tải database, cân nhắc gom request trùng nhau ở tầng service trước khi nghĩ tới đổi database.",
+          "source": {
+            "title": "How Discord Stores Trillions of Messages",
+            "url": "https://discord.com/blog/how-discord-stores-trillions-of-messages"
+          },
+          "published": "2023-03-06",
+          "kind": "bài đọc"
+        }
+      ]
+    },
+    {
+      "title": "DevOps / Cloud",
+      "items": [
+        {
+          "title": "CircleCI mở rộng Smarter Testing: chọn test theo phạm vi ảnh hưởng, song song hoá động, chạy được ở máy local",
+          "summary": "Lõi là Intelligent Test Selection dựa trên test impact analysis, chỉ chạy những test mà thay đổi có khả năng ảnh hưởng; bản mở rộng thêm Dynamic Parallelism tự điều chỉnh số máy cho mỗi lần chạy và cho phép developer hoặc coding agent chạy đúng nhóm test đó trước khi push. CircleCI nhắm vào vấn đề số PR do agent sinh ra tăng vọt làm pipeline chậm và tốn tiền; tính năng vẫn ở dạng preview.",
+          "apply": "Đo trước tỉ lệ thời gian CI dành cho test không liên quan đến thay đổi; nếu cao, test impact analysis (công cụ nào cũng được) thường là chỗ giảm chi phí rẻ nhất.",
+          "source": {
+            "title": "InfoQ: CircleCI expands Smarter Testing",
+            "url": "https://infoq.com/news/2026/12/circleci-ai-testing"
+          },
+          "published": "2026-12",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "AI Engineering thực chiến",
+      "items": [
+        {
+          "title": "Claude API hỗ trợ async tool: trả kết quả tool chậm sau, không giữ vòng lặp chờ",
+          "summary": "Từ 9/12, khi một tool call tốn thời gian, ứng dụng có thể trả ngay tool_result với status \"running\" rồi gửi kết quả thật sau; cần khai báo tool chờ trong danh sách tools và kiểm tra hỗ trợ qua capabilities.async_tools.supported trong Models API. Managed Agents cũng có tuỳ chọn async_tools ở dạng beta.",
+          "apply": "Với tool gọi job dài (build, truy vấn data warehouse, phê duyệt của người), tách thành bắt đầu và nhận kết quả thay vì để request treo đến timeout.",
+          "source": {
+            "title": "Claude Platform API release notes",
+            "url": "https://platform.claude.com/docs/en/release-notes/api"
+          },
+          "published": "2026-12-09",
+          "kind": "tin"
+        },
+        {
+          "title": "Managed Agents có workload authorization grants: agent gọi MCP server có OAuth bằng danh tính riêng",
+          "summary": "Ngày 8/12 Anthropic mở beta cho phép agent tự lấy OAuth access token và gọi MCP server được bảo vệ với tư cách chính nó, thay vì mượn token của người dùng; bản self-hosted thêm khả năng tạm dừng toàn bộ agent bằng một request và chính sách quyền theo từng custom tool (auto, always_ask). Đây là cùng hướng với việc gán danh tính riêng cho workload agent mà các cloud lớn đang làm.",
+          "apply": "Khi thiết kế MCP server nội bộ, cấp scope riêng cho danh tính agent để log kiểm toán phân biệt được hành động của agent và của người.",
+          "source": {
+            "title": "Claude Platform API release notes",
+            "url": "https://platform.claude.com/docs/en/release-notes/api"
+          },
+          "published": "2026-12-08",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "System Design & Architecture",
+      "items": [
+        {
+          "title": "Uber AutoClean: agent xoá 16.000 feature flag cũ và khoảng 1 triệu dòng code",
+          "summary": "Hệ thống lấy danh sách flag an toàn để xoá từ nền tảng quản lý flag, để agent sửa code nhưng giao phần rút gọn biểu thức boolean cho engine biến đổi cú pháp xác định PolyglotPiranha. Sau CI còn có static check và lớp review CodeCourt chạy nhiều reviewer song song; các fixer bị giới hạn quyền (fixer cho test không được sửa code production) và quyết định merge vẫn thuộc team sở hữu code.",
+          "apply": "Khi đưa agent vào việc sửa code hàng loạt, tách phần biến đổi xác định ra khỏi LLM và giới hạn mỗi bước chỉ được chạm vào đúng loại file của nó.",
+          "source": {
+            "title": "InfoQ: Uber AutoClean removes 1 million lines of stale code",
+            "url": "https://infoq.com/news/2026/12/uber-autoclean-flag-cleanup"
+          },
+          "published": "2026-12-04",
+          "kind": "tin"
+        },
+        {
+          "title": "Timeouts, retries, and backoff with jitter (Amazon Builders' Library)",
+          "summary": "Marc Brooker giải thích vì sao retry vô điều kiện biến sự cố nhỏ thành quá tải dây chuyền, cách chọn timeout dựa trên percentile độ trễ thực tế, và vì sao exponential backoff cần thêm jitter để các client không retry cùng lúc. Bài cũng nhấn mạnh chỉ retry ở một tầng trong chuỗi gọi để tránh nhân số lần thử.",
+          "apply": "Rà lại chuỗi gọi service: nếu cả client, gateway và SDK đều retry 3 lần thì một lỗi có thể thành 27 request.",
+          "source": {
+            "title": "Timeouts, retries, and backoff with jitter",
+            "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+          },
+          "published": "2019-11",
+          "kind": "bài đọc"
+        }
+      ]
+    },
+    {
+      "title": "Open Source & công cụ mới",
+      "items": [
+        {
+          "title": "Baserow 3.0: thêm Agent Builder và MCP server mở rộng cho database no-code tự host",
+          "summary": "Bản major mới cho phép tạo agent có instructions, model, danh tính trong workspace và quyền truy cập riêng, kết nối ra ngoài qua MCP; MCP server của Baserow cũng được mở rộng để Claude hay Cursor thao tác dữ liệu như agent nội bộ. Bản này được Self-Host Weekly ngày 4/12 điểm danh trong mục cập nhật phần mềm.",
+          "apply": "Trên home lab có thể dùng Baserow làm backend dạng bảng cho công cụ nội bộ nhỏ, nhưng nên giới hạn quyền ghi của agent trước khi bật.",
+          "source": {
+            "title": "Baserow 3.0 release notes",
+            "url": "https://baserow.io/blog/baserow-3-0-release-notes"
+          },
+          "published": "2026-12",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "Career & kỹ năng mềm",
+      "items": [
+        {
+          "title": "LeadDev: viết code nhanh hơn không đồng nghĩa giao hàng nhanh hơn",
+          "summary": "Bài lập luận nút cổ chai đã chuyển từ viết code sang hiểu và review code; trong khảo sát 377 kỹ sư và lãnh đạo kỹ thuật, 45% coi năng lực review là thứ kéo chậm việc giao hàng nhiều nhất. Sửa nhanh bằng AI dễ bỏ qua nguyên nhân gốc nếu người review không còn thời gian hiểu thay đổi.",
+          "apply": "Theo dõi thời gian PR chờ review như một chỉ số chính, và đặt giới hạn kích thước PR cho cả code do agent viết.",
+          "source": {
+            "title": "Faster code isn't faster delivery (LeadDev)",
+            "url": "https://leaddev.com/software-quality/faster-code-isnt-faster-delivery"
+          },
+          "published": "2026-12-07",
+          "kind": "tin"
+        },
+        {
+          "title": "LeadDev: công cụ AI đã làm gãy nấc thang nghề nghiệp kỹ sư",
+          "summary": "Bài đặt câu hỏi cho engineering manager: nếu những việc nhỏ từng giúp junior lớn lên nay do AI làm, đội sẽ đào tạo năng lực phán đoán cho thế hệ kế tiếp bằng cách nào. Đây là bài toán thiết kế công việc chứ không chỉ là chuyện tuyển dụng.",
+          "apply": "Giữ lại một phần việc có chủ đích cho người mới tự làm và giải thích lại trong buổi review, thay vì chỉ đo tốc độ đóng ticket.",
+          "source": {
+            "title": "AI coding tools broke the engineering career ladder (LeadDev)",
+            "url": "https://leaddev.com/ai/ai-coding-tools-broke-the-engineering-career-ladder"
+          },
+          "published": "2026-12-08",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "Đáng chú ý khác",
+      "items": [
+        {
+          "title": "HashiCorp hạn chế phát hành Terraform, Vault, Packer sau khi bị lấy cắp credential CI/CD và khoá ký",
+          "summary": "Kẻ tấn công chiếm hai tài khoản bot GitHub, đẩy nhánh độc vào 12 repo và lộ secret ở ít nhất 6 repo, gồm Vault, Packer và các provider Terraform cho AWS, Google Cloud, Azure; HashiCorp phát hiện ngày 5/12 và ra bulletin HCSEC-2026-64 ngày 7/12. Hãng nói chưa thấy bản phát hành nào bị sửa, nhưng chữ ký phát hành mới tạm thời không đủ làm bằng chứng tin cậy cho tới khi xoay khoá xong.",
+          "apply": "Pin phiên bản provider và binary HashiCorp theo checksum đã biết trong lockfile, tạm hoãn nâng cấp tự động cho tới khi có thông báo hoàn tất xoay khoá.",
+          "source": {
+            "title": "HashiCorp restricts new software releases after credential theft in its build systems (CyberScoop)",
+            "url": "https://cyberscoop.com/hashicorp-restricts-software-releases-ci-cd-credential-theft/"
+          },
+          "published": "2026-12-07",
+          "kind": "tin"
+        }
+      ]
+    }
+  ],
+  "knowledge": {
+    "title": "Optimistic locking bằng cột version: chống lost update mà không giữ khoá",
+    "body": "Lost update xảy ra khi hai request cùng đọc một bản ghi, sửa trên bản sao của mình rồi ghi đè lên nhau, khiến thay đổi của người ghi trước biến mất mà không ai báo lỗi. Optimistic locking giải quyết bằng một cột version: mỗi lần UPDATE kèm điều kiện version bằng giá trị đã đọc và tăng version lên 1.\n\nNếu số dòng bị ảnh hưởng là 0, nghĩa là có người khác đã ghi trước; ứng dụng đọc lại rồi thử lại, hoặc trả lỗi 409 Conflict cho client. Cách này không giữ khoá trong lúc người dùng suy nghĩ hay trong lúc gọi service khác, nên hợp với xung đột hiếm và luồng đọc rồi sửa kéo dài. Khi xung đột thường xuyên (ví dụ trừ tồn kho hàng hot) thì SELECT ... FOR UPDATE hoặc UPDATE nguyên tử kiểu stock = stock - 1 sẽ rẻ hơn vì đỡ phải retry. Ở tầng HTTP, có thể đưa version ra ngoài qua ETag và If-Match để client cũng được bảo vệ.",
+    "example": "-- đọc\nSELECT id, status, version FROM orders WHERE id = 42;  -- version = 7\n\n-- ghi có điều kiện\nUPDATE orders\nSET status = 'shipped', version = version + 1\nWHERE id = 42 AND version = 7;\n-- 0 rows affected => có người ghi trước: đọc lại hoặc trả 409\n\n// JPA/Hibernate: chỉ cần thêm\n@Version private long version;  // ném OptimisticLockException khi xung đột"
+  },
+  "sources": [
+    {
+      "title": "Node.js v26.15.0 (Current) release notes",
+      "url": "https://nodejs.org/en/blog/release/v26.15.0"
+    },
+    {
+      "title": "Node.js December 2026 security releases",
+      "url": "https://nodejs.org/en/blog/vulnerability/december-2026-security-releases"
+    },
+    {
+      "title": "How Discord Stores Trillions of Messages",
+      "url": "https://discord.com/blog/how-discord-stores-trillions-of-messages"
+    },
+    {
+      "title": "InfoQ: CircleCI expands Smarter Testing",
+      "url": "https://infoq.com/news/2026/12/circleci-ai-testing"
+    },
+    {
+      "title": "Claude Platform API release notes",
+      "url": "https://platform.claude.com/docs/en/release-notes/api"
+    },
+    {
+      "title": "InfoQ: Uber AutoClean removes 1 million lines of stale code",
+      "url": "https://infoq.com/news/2026/12/uber-autoclean-flag-cleanup"
+    },
+    {
+      "title": "Timeouts, retries, and backoff with jitter",
+      "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+    },
+    {
+      "title": "Baserow 3.0 release notes",
+      "url": "https://baserow.io/blog/baserow-3-0-release-notes"
+    },
+    {
+      "title": "Self-Host Weekly (4 December 2026)",
+      "url": "https://selfh.st/weekly/2026-12-04/"
+    },
+    {
+      "title": "Faster code isn't faster delivery (LeadDev)",
+      "url": "https://leaddev.com/software-quality/faster-code-isnt-faster-delivery"
+    },
+    {
+      "title": "AI coding tools broke the engineering career ladder (LeadDev)",
+      "url": "https://leaddev.com/ai/ai-coding-tools-broke-the-engineering-career-ladder"
+    },
+    {
+      "title": "HashiCorp restricts new software releases after credential theft (CyberScoop)",
+      "url": "https://cyberscoop.com/hashicorp-restricts-software-releases-ci-cd-credential-theft/"
+    }
+  ],
+  "generated_at": "2026-12-10T01:25:21Z"
+}
