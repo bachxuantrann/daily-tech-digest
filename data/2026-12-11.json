@@ -1,0 +1,247 @@
+{
+  "date": "2026-12-11",
+  "summary": "ClickHouse đạt HA đồng bộ cho Postgres chỉ với một standby nhờ WalListener, AWS làm lại Amplify trên Postgres, GitHub quét secret trong log Actions, và vLLM 0.35 đổi sang Python 3.14, CUDA 13.2.",
+  "sections": [
+    {
+      "title": "Backend",
+      "items": [
+        {
+          "title": "AWS Amplify Gen 3: bỏ AppSync và DynamoDB, chuyển sang PostgreSQL, PostgREST và Better Auth",
+          "summary": "Amplify được làm lại thành nền tảng full-stack gói chung hosting, PostgreSQL managed, xác thực Better Auth và Data API sinh bởi PostgREST; phân quyền nằm trong Postgres bằng GRANT và row-level security. Mỗi nhánh Git có backend riêng, quản lý qua nhóm lệnh amplifygen3 trong AWS CLI; app Gen 2 cũ vẫn chạy.",
+          "apply": "Nếu định thử, hãy viết RLS policy và test truy cập chéo tenant trước khi mở Data API ra trình duyệt, vì lúc này database chính là lớp phân quyền.",
+          "source": {
+            "title": "InfoQ: AWS Relaunches Amplify as a Full-Stack Platform with Postgres and Agent-Driven Deploys",
+            "url": "https://infoq.com/news/2026/12/aws-amplify-relaunch-postgres"
+          },
+          "published": "2026-12-07",
+          "kind": "tin"
+        },
+        {
+          "title": "Laravel Go beta: framework full-stack chạy trên net/http và goroutine",
+          "summary": "Một ngày sau Laravel Rust, team Laravel ra beta Laravel Go: giữ các quy ước quen thuộc của Laravel nhưng chạy trên thư viện chuẩn của Go, giấy phép MIT, cần Go 1.27 trở lên, hỗ trợ PostgreSQL, MySQL, MariaDB và SQLite. Team hứa hiệu năng tăng một bậc so với bản PHP nhưng chưa công bố số liệu.",
+          "apply": "Team PHP muốn tách một service nóng sang Go có thể thử bằng laravel new example-app --go, nhưng đừng đưa vào production khi còn beta và chưa có benchmark độc lập.",
+          "source": {
+            "title": "Laravel Magazine: Laravel Go Enters Beta",
+            "url": "https://laravelmagazine.com/laravel-go-beta-full-stack-framework"
+          },
+          "published": "2026-12-02",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "DevOps / Cloud",
+      "items": [
+        {
+          "title": "GitHub quét secret trong log của Actions, chính thức GA",
+          "summary": "Secret scanning giờ quét cả log workflow sau khi run kết thúc, lọc cảnh báo bằng location:actions-logs. Chỉ dành cho Enterprise Cloud có Secret Protection hoặc Advanced Security, không quét lại log cũ, và repo private giới hạn 10 cảnh báo cho mỗi loại secret mỗi workflow.",
+          "apply": "Cảnh báo không xoá secret khỏi log, nên quy trình xử lý phải là xoay vòng credential ngay, rồi sửa bước in biến môi trường ra log.",
+          "source": {
+            "title": "GitHub Changelog: Secret scanning for GitHub Actions workflow logs is generally available",
+            "url": "https://blog.github.com/changelog/2026-12-08-secret-scanning-alerts-for-github-actions-workflow-logs/"
+          },
+          "published": "2026-12-08",
+          "kind": "tin"
+        },
+        {
+          "title": "Cloudflare kéo hạn chuyển hoàn toàn sang mật mã hậu lượng tử từ 2029 về 2027",
+          "summary": "Cloudflare cho biết nghiên cứu được AI tăng tốc khiến việc chuyển đổi gấp hơn, đặt mục tiêu cuối 2026 mọi thành phần chính, kể cả CA nội bộ, hỗ trợ post-quantum; khoảng 73% kết nối từ trình duyệt vào mạng của họ đã dùng trao đổi khoá hậu lượng tử.",
+          "apply": "Rà các đoạn TLS bạn tự quản (ingress, service mesh, client nội bộ viết bằng Go hoặc Java) xem đã bật được trao đổi khoá lai X25519MLKEM768 chưa; phía edge thường đã có, phía trong mới là chỗ chậm.",
+          "source": {
+            "title": "Cloudflare trên X: moved our deadline to be fully post-quantum to 2027",
+            "url": "https://x.com/Cloudflare/status/2128465067951665343"
+          },
+          "published": "2026-12-03",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "AI Engineering thực chiến",
+      "items": [
+        {
+          "title": "vLLM 0.35.0: image mặc định lên Python 3.14 và CUDA 13.2, kèm loạt bản vá bảo mật",
+          "summary": "Bản lớn với khoảng 1.700 commit: thêm model mới như Kimi K3.1 Pro, Tencent HY4, cho phép chạy DeepSeek-V4 trên A100 và H100, gỡ Mamba1, DBRX và vài họ model khác, deprecate api_server, grpc_server, run_batch. Có nhiều bản vá hardening, trong đó sửa lỗi bỏ qua xác thực khi dùng --root-path.",
+          "apply": "Nếu bạn tự build image dựa trên image vLLM, kiểm tra lại dependency Python và driver CUDA trên node trước khi nâng; nếu đang dùng --root-path sau reverse proxy thì nên nâng sớm.",
+          "source": {
+            "title": "vLLM v0.35.0 release (GitHub)",
+            "url": "https://github.com/vllm-project/vllm/releases/tag/v0.35.0"
+          },
+          "published": "2026-12",
+          "kind": "tin"
+        },
+        {
+          "title": "Gemini 4 Live: model giọng nói thời gian thực, developer preview qua Live API",
+          "summary": "Google ra Gemini 4 Live và Live Translate, cho developer dùng thử trong AI Studio và Gemini Live API, có hơn 2.000 giọng dựng sẵn và chế độ video chủ động. Đây là lựa chọn mới cho voice agent cần độ trễ thấp, kèm mức giá được báo là rẻ hơn các model giọng nói chủ lực khác.",
+          "apply": "Khi đánh giá voice agent, đo độ trễ đầu-cuối từ lúc người dùng dừng nói tới byte audio đầu tiên trên mạng thật, đừng chỉ tin con số của nhà cung cấp.",
+          "source": {
+            "title": "Google: Gemini 4 Live and Gemini 4 Live Translate",
+            "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/"
+          },
+          "published": "2026-12-02",
+          "kind": "tin"
+        },
+        {
+          "title": "Don't Break the Cache: đánh giá prompt caching cho agent chạy dài",
+          "summary": "Bài nghiên cứu đo trên ba nhà cung cấp, prompt caching giảm 41 đến 80% chi phí và 13 đến 31% thời gian ra token đầu. Điểm đáng nhớ: chỉ cache phần tiền tố ổn định (system prompt, định nghĩa tool) cho kết quả đều hơn cache toàn bộ context, vì kết quả tool thay đổi liên tục làm vỡ cache.",
+          "apply": "Giữ phần đầu prompt bất biến, đẩy timestamp và dữ liệu động xuống cuối, rồi theo dõi tỉ lệ cache read trên cache write trong log.",
+          "source": {
+            "title": "arXiv 2601.06007: Don't Break the Cache",
+            "url": "https://arxiv.org/pdf/2601.06007"
+          },
+          "published": "2026-01",
+          "kind": "bài đọc"
+        }
+      ]
+    },
+    {
+      "title": "System Design & Architecture",
+      "items": [
+        {
+          "title": "ClickHouse: replication đồng bộ cho Postgres không cần tốn gấp ba",
+          "summary": "Thay standby thứ hai bằng WalListener, một tiến trình nhẹ chỉ nhận WAL, fsync và đẩy lên S3, không chạy Postgres. Primary xác nhận commit khi standby hoặc WalListener ack; khi failover, control plane so LSN và nếu standby bị tụt thì WalListener cung cấp phần WAL còn thiếu trước khi promote. Tính năng đang public beta và repo wal-listener đã có trên GitHub.",
+          "apply": "Bài học chung: quorum chỉ cần đủ bản sao bền vững của log, không nhất thiết đủ bản sao đầy đủ của database; đáng xem lại khi tính chi phí HA ba node.",
+          "source": {
+            "title": "ClickHouse blog: Why Postgres synchronous replication doesn't have to cost 3x",
+            "url": "https://clickhouse.com/blog/why-postgres-synchronous-replication-doesnt-have-to-cost-3x"
+          },
+          "published": "2026-12-10",
+          "kind": "tin"
+        },
+        {
+          "title": "Cloudflare dựng lại Queues trên Durable Objects, độ trễ ghi giảm từ khoảng 200ms xuống 60ms",
+          "summary": "Case study về việc dựng message queue trên một primitive có trạng thái, phân mảnh theo đối tượng thay vì một broker tập trung, và lý do thiết kế này giúp giảm p50 độ trễ ghi khoảng ba lần.",
+          "apply": "Đọc để so sánh với mô hình partition của Kafka: khi đơn vị trạng thái nhỏ và nhiều, phân mảnh theo thực thể thường đơn giản hơn tăng partition.",
+          "source": {
+            "title": "Cloudflare blog: Durable Objects aren't just durable, they're fast",
+            "url": "https://blog.cloudflare.com/how-we-built-cloudflare-queues/"
+          },
+          "published": "2026-07",
+          "kind": "bài đọc"
+        }
+      ]
+    },
+    {
+      "title": "Open Source & công cụ mới",
+      "items": [
+        {
+          "title": "Hark: để Claude Code chạy local tự phản hồi review PR và kết quả CI",
+          "summary": "Công cụ mới lên Show HN, nối session Claude Code trên máy với sự kiện review và CI của pull request, để agent tự sửa theo góp ý. Dự án còn rất sớm, chưa có phản hồi cộng đồng.",
+          "apply": "Thử trên repo cá nhân trong home lab, giới hạn quyền push và đọc kỹ những gì agent commit trước khi tin.",
+          "source": {
+            "title": "dukex/hark (GitHub)",
+            "url": "https://github.com/dukex/hark"
+          },
+          "published": "2026-12-08",
+          "kind": "tin"
+        },
+        {
+          "title": "Shiv-CLI: proxy viết bằng Rust để xem token và audit session coding agent",
+          "summary": "Đứng giữa Claude Code và API để hiện mức dùng token và ghi audit có băm SHA-256 cho từng request. Cũng mới ra trên Show HN, gần như chưa có người dùng, nên coi là ý tưởng tham khảo hơn là công cụ sẵn sàng.",
+          "apply": "Nếu team cần đo chi phí agent, cách chèn proxy như vậy là mẫu đơn giản để tự dựng, kể cả khi không dùng chính công cụ này.",
+          "source": {
+            "title": "Muthu324/shiv-cli (GitHub)",
+            "url": "https://github.com/Muthu324/shiv-cli"
+          },
+          "published": "2026-12-08",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "Career & kỹ năng mềm",
+      "items": [
+        {
+          "title": "LeadDev: không ai bảo team kỹ thuật chậm lại",
+          "summary": "Khi AI giúp team giao nhanh hơn khả năng tiếp nhận của phía business, năng lực dư thường bị lấp bằng thêm output. Tác giả đề xuất dùng phần dư cho con người, kiến trúc hoặc cam kết của team khác, và chủ động cho business thấy năng lực giao hàng đã đổi thế nào.",
+          "apply": "Trong buổi planning tới, thử dành rõ một phần capacity cho nợ kiến trúc và ghi nó thành mục tiêu, thay vì để backlog tính năng tự lấp đầy.",
+          "source": {
+            "title": "LeadDev: Nobody tells engineering to slow down",
+            "url": "https://leaddev.com/velocity/nobody-tells-engineering-to-slow-down"
+          },
+          "published": "2026-12-02",
+          "kind": "tin"
+        },
+        {
+          "title": "LeadDev: engineering manager có bản mô tả công việc mới",
+          "summary": "Bài lập luận vai trò EM đang quay về mô hình player-coach: theo báo cáo của LeadDev năm 2026, 37% lãnh đạo vẫn làm kỹ thuật sâu. Quy tắc gợi ý: tự nhận việc nhỏ phát sinh, tự điều tra việc phức tạp, còn việc đã lên kế hoạch để team làm.",
+          "apply": "Nếu bạn là tech lead đang cân nhắc làm manager, dùng quy tắc ba loại việc này để tránh vừa giữ code vừa thành nút thắt của team.",
+          "source": {
+            "title": "LeadDev: Engineering managers have a new job description",
+            "url": "https://leaddev.com/management/engineering-managers-have-a-new-job-description"
+          },
+          "published": "2026-07",
+          "kind": "bài đọc"
+        }
+      ]
+    }
+  ],
+  "knowledge": {
+    "title": "Synchronous replication theo quorum trong PostgreSQL",
+    "body": "Mặc định, replication của PostgreSQL là bất đồng bộ: primary trả commit trước khi standby nhận WAL, nên failover có thể mất vài giao dịch cuối. Bật synchronous replication bằng synchronous_standby_names để primary chờ standby xác nhận trước khi trả commit.\n\nĐừng liệt kê kiểu FIRST 1 với chỉ một standby: standby đó chết là mọi commit treo. Dùng quorum ANY 1 trên hai hoặc nhiều standby để chỉ cần một bất kỳ trả lời, như vậy vẫn không mất dữ liệu mà chịu được một standby hỏng.\n\nsynchronous_commit quyết định chờ tới đâu: remote_write (standby đã ghi vào OS), on (đã flush xuống đĩa), remote_apply (đã áp dụng, đọc từ replica thấy ngay). Có thể nới cho từng transaction ít quan trọng bằng SET LOCAL synchronous_commit = local để đổi độ bền lấy độ trễ.",
+    "example": "# postgresql.conf trên primary\nsynchronous_standby_names = 'ANY 1 (replica_a, replica_b)'\nsynchronous_commit = on\n\n-- Ghi log phân tích, chấp nhận mất khi failover\nBEGIN;\nSET LOCAL synchronous_commit = local;\nINSERT INTO page_views (...) VALUES (...);\nCOMMIT;\n\n-- Kiểm tra trạng thái\nSELECT application_name, sync_state FROM pg_stat_replication;"
+  },
+  "sources": [
+    {
+      "title": "InfoQ: AWS Relaunches Amplify as a Full-Stack Platform with Postgres",
+      "url": "https://infoq.com/news/2026/12/aws-amplify-relaunch-postgres"
+    },
+    {
+      "title": "Laravel Magazine: Laravel Go Enters Beta",
+      "url": "https://laravelmagazine.com/laravel-go-beta-full-stack-framework"
+    },
+    {
+      "title": "GitHub Changelog: Secret scanning for Actions workflow logs GA",
+      "url": "https://blog.github.com/changelog/2026-12-08-secret-scanning-alerts-for-github-actions-workflow-logs/"
+    },
+    {
+      "title": "Cloudflare trên X: post-quantum deadline 2027",
+      "url": "https://x.com/Cloudflare/status/2128465067951665343"
+    },
+    {
+      "title": "vLLM v0.35.0 release",
+      "url": "https://github.com/vllm-project/vllm/releases/tag/v0.35.0"
+    },
+    {
+      "title": "Google: Gemini 4 Live and Gemini 4 Live Translate",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/"
+    },
+    {
+      "title": "arXiv 2601.06007: Don't Break the Cache",
+      "url": "https://arxiv.org/pdf/2601.06007"
+    },
+    {
+      "title": "ClickHouse: Why Postgres synchronous replication doesn't have to cost 3x",
+      "url": "https://clickhouse.com/blog/why-postgres-synchronous-replication-doesnt-have-to-cost-3x"
+    },
+    {
+      "title": "ClickHouse/wal-listener",
+      "url": "https://github.com/ClickHouse/wal-listener"
+    },
+    {
+      "title": "Cloudflare: how we built Cloudflare Queues",
+      "url": "https://blog.cloudflare.com/how-we-built-cloudflare-queues/"
+    },
+    {
+      "title": "dukex/hark",
+      "url": "https://github.com/dukex/hark"
+    },
+    {
+      "title": "Muthu324/shiv-cli",
+      "url": "https://github.com/Muthu324/shiv-cli"
+    },
+    {
+      "title": "LeadDev: Nobody tells engineering to slow down",
+      "url": "https://leaddev.com/velocity/nobody-tells-engineering-to-slow-down"
+    },
+    {
+      "title": "LeadDev: Engineering managers have a new job description",
+      "url": "https://leaddev.com/management/engineering-managers-have-a-new-job-description"
+    },
+    {
+      "title": "PostgreSQL docs: Synchronous Replication",
+      "url": "https://www.postgresql.org/docs/current/warm-standby.html#SYNCHRONOUS-REPLICATION"
+    }
+  ],
+  "generated_at": "2026-12-11T01:24:44Z"
+}
