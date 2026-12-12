@@ -1,0 +1,212 @@
+{
+  "date": "2026-12-12",
+  "summary": "Kubernetes 1.38 (16/12) bắt runtime tự báo cgroup driver, containerd 1.x sẽ hỏng node; OpenAI đã tắt GPT-5 và o3 trên API; Spring 7.1 deprecate RestTemplate; TrueNAS 27 có S3 native.",
+  "sections": [
+    {
+      "title": "Backend",
+      "items": [
+        {
+          "title": "Spring Framework 7.1 GA cùng Spring Boot 4.2: RestTemplate chính thức bị deprecate",
+          "summary": "Bản 7.1 ra cuối tháng 11 đánh dấu RestTemplate là deprecated, dự kiến gỡ ở Spring 8.0, thay bằng RestClient (và RestTestClient cho test). Spring MVC có tuỳ chọn tự biến exception chưa xử lý thành Problem Details theo RFC 9457, hỗ trợ ban đầu cho HTTP QUERY, và ForwardedHeaderFilter giờ bắt buộc chọn rõ giữa header Forwarded chuẩn và X-Forwarded.",
+          "apply": "Grep RestTemplate trong codebase để lên kế hoạch chuyển sang RestClient, và kiểm tra lại cấu hình ForwardedHeaderFilter trước khi nâng vì đây là thay đổi có thể làm sai scheme hoặc host phía sau proxy.",
+          "source": {
+            "title": "Spring Framework 7.1 Release Notes",
+            "url": "https://github.com/spring-projects/spring-framework/wiki/Spring-Framework-7.1-Release-Notes"
+          },
+          "published": "2026-11",
+          "kind": "tin"
+        },
+        {
+          "title": "PostgreSQL chuẩn bị phát hành bản minor hai tháng một lần từ 2027",
+          "summary": "Trang tin postgresql.org cho biết từ tháng 2/2027 các bản minor sẽ ra vào thứ Năm tuần thứ hai của các tháng chẵn, tức 6 lần mỗi năm thay vì 4, với lý do số lỗ hổng bảo mật phải vá tăng mạnh. Trang roadmap hiện vẫn ghi lịch theo quý, nên nên theo dõi thêm để chốt ngày cụ thể.",
+          "apply": "Nếu team đang có quy trình vá Postgres theo quý (kể cả RDS hay Aurora), chuẩn bị rút chu kỳ kiểm thử và rollout minor version xuống còn khoảng 8 tuần.",
+          "source": {
+            "title": "PostgreSQL: Changes to the PostgreSQL Minor Release Schedule",
+            "url": "https://www.postgresql.org/about/news/changes-to-the-postgresql-minor-release-schedule-3482/"
+          },
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "DevOps / Cloud",
+      "items": [
+        {
+          "title": "Kubernetes 1.38 ra ngày 16/12: kubelet dựa hẳn vào runtime để biết cgroup driver",
+          "summary": "Từ 1.38, cơ chế cấu hình cgroup driver kiểu cũ trên kubelet bị tắt mặc định; kubelet hỏi runtime qua CRI và có thể thoát trước khi node đăng ký nếu runtime không trả lời. Chỉ containerd 2.x mới hỗ trợ tự báo driver, nên node còn chạy containerd 1.x sẽ là rủi ro lớn nhất khi nâng. Bản này cũng giữ IPVS của kube-proxy ở trạng thái deprecated, dự kiến gỡ ở 1.40.",
+          "apply": "Trước khi nâng: kiểm tra containerd đã lên 2.x, đặt SystemdCgroup = true trong runc options, đảm bảo plugin cri không nằm trong disabled_plugins, và thử trên một node pool canary trước.",
+          "source": {
+            "title": "Kubernetes 1.38 Is Coming. Is Your Container Runtime Ready?",
+            "url": "https://www.virtualizationhowto.com/2026/12/kubernetes-1-38-is-coming-is-your-container-runtime-ready/"
+          },
+          "published": "2026-12",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "AI Engineering thực chiến",
+      "items": [
+        {
+          "title": "OpenAI tắt gpt-5, gpt-5-mini, gpt-5-nano, gpt-5-pro, o3 và o3-pro trên API từ 11/12",
+          "summary": "Đây là lịch đã báo từ tháng 6: sáu model cũ bị gỡ khỏi API từ ngày 11/12, request gọi đúng tên model cũ sẽ lỗi. Các nguồn thứ cấp không thống nhất về model thay thế được khuyến nghị, nên phải đối chiếu trang deprecations chính thức.",
+          "apply": "Rà log để tìm mọi chỗ còn hard-code tên model (kể cả job batch, eval và cấu hình gateway như LiteLLM), và đưa tên model vào config có fallback thay vì nằm trong code.",
+          "source": {
+            "title": "OpenAI API Deprecations",
+            "url": "https://developers.openai.com/api/docs/deprecations"
+          },
+          "published": "2026-12-11",
+          "kind": "tin"
+        },
+        {
+          "title": "MCP chuyển sang lịch phát hành spec hai lần mỗi năm, bản kế tiếp là 2027-03-30",
+          "summary": "SEP-3398 được chấp nhận giữa tháng 10 đặt lịch phát hành vào thứ Ba cuối tháng 3 và tháng 9, có freeze rõ ràng; đề xuất chưa xong sẽ bị dời sang kỳ sau thay vì kéo trễ cả spec. Vì vậy tháng 12 này không có spec mới: bản hiện hành vẫn là 2026-07-28 (bản stateless, bỏ session và handshake initialize).",
+          "apply": "Nếu đang tự viết MCP server, ưu tiên hoàn tất việc chuyển sang 2026-07-28 trước, và lên kế hoạch kiểm thử tương thích vào khoảng tháng 3/2027.",
+          "source": {
+            "title": "MCP release cycle (Model Context Protocol blog)",
+            "url": "https://blog.modelcontextprotocol.io/posts/mcp-release-cycle/"
+          },
+          "published": "2026-10",
+          "kind": "bài đọc"
+        }
+      ]
+    },
+    {
+      "title": "System Design & Architecture",
+      "items": [
+        {
+          "title": "Online migrations at scale (Stripe)",
+          "summary": "Quy trình bốn bước kinh điển để đổi data model không downtime: dual-write sang chỗ mới, chuyển đường đọc, chuyển đường ghi, rồi mới xoá dữ liệu cũ; ví dụ là tách subscription ra khỏi bản ghi Customer với hàng trăm triệu object. Điểm đáng học là dùng thư viện kiểu Scientist để so kết quả đọc cũ và mới trên traffic thật trước khi cắt.",
+          "apply": "Khi phải tách bảng hay đổi schema lớn, viết rõ bốn pha này vào design doc kèm tiêu chí chuyển pha và đường rollback cho từng pha.",
+          "source": {
+            "title": "Online migrations at scale",
+            "url": "https://stripe.com/blog/online-migrations"
+          },
+          "published": "2017-02",
+          "kind": "bài đọc"
+        },
+        {
+          "title": "How Temporal powers reliable cloud operations at Netflix",
+          "summary": "Netflix chuyển phần điều phối cloud operation của Spinnaker (Clouddriver) sang workflow Temporal, bỏ hàng nghìn dòng code retry và lưu trạng thái tự viết. Tỉ lệ deploy thất bại do lỗi tạm thời được báo giảm từ khoảng 4% xuống gần như bằng không.",
+          "apply": "Nếu hệ thống có chuỗi thao tác dài gọi nhiều API bên ngoài kèm retry tự chế, đây là case study tốt để cân nhắc durable execution thay vì tự quản state machine.",
+          "source": {
+            "title": "How Temporal Powers Reliable Cloud Operations at Netflix",
+            "url": "https://noise.getoto.net/2025/12/16/how-temporal-powers-reliable-cloud-operations-at-netflix/"
+          },
+          "published": "2025-12",
+          "kind": "bài đọc"
+        }
+      ]
+    },
+    {
+      "title": "Open Source & công cụ mới",
+      "items": [
+        {
+          "title": "TrueNAS 27: object storage S3 tích hợp sẵn, OpenZFS 2.4, Linux 6.18",
+          "summary": "Ra ngày 8/12, đây là bản lớn đầu tiên theo chu kỳ năm (trước gọi là TrueNAS 26). Mỗi bucket S3 là một ZFS dataset nên dùng được snapshot, replication và quota; Object Lock và audit chỉ có ở bản trả phí.",
+          "apply": "Trên home lab có thể dùng luôn làm đích backup S3 cho restic, Velero hay CloudNativePG thay cho MinIO, nhưng nên kiểm tra tài liệu vì một số đánh giá vẫn ghi tính năng S3 ở trạng thái early access.",
+          "source": {
+            "title": "TrueNAS 27: Make Your Storage Do More",
+            "url": "https://www.truenas.com/blog/truenas-27-make-your-storage-do-more/"
+          },
+          "published": "2026-12-08",
+          "kind": "tin"
+        },
+        {
+          "title": "Magnitude: inference engine chia model MoE ra GPU, RAM và SSD",
+          "summary": "Repo Apache 2.0 đứng đầu GitHub trending tuần này: đặt layer dùng chung và expert hay dùng trên VRAM, nhóm tiếp theo trên RAM, phần còn lại trên NVMe, và prefetch expert trước khi cần. Nhờ vậy chạy được model MoE lớn hơn tổng VRAM cộng RAM; các con số tốc độ hiện là do dự án tự báo, chưa được kiểm chứng độc lập.",
+          "apply": "Đáng thử trên máy home lab có GPU tầm 12 đến 24GB và SSD NVMe để so với llama.cpp hoặc Ollama trên cùng model trước khi tin số benchmark.",
+          "source": {
+            "title": "magnitudedev/magnitude",
+            "url": "https://github.com/magnitudedev/magnitude"
+          },
+          "published": "2026-12",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "Career & kỹ năng mềm",
+      "items": [
+        {
+          "title": "Being Glue (Tanya Reilly)",
+          "summary": "Bài viết từ talk năm 2019 về glue work: điều phối, viết tài liệu, gỡ vướng giữa các team, onboarding. Công việc này giữ dự án chạy nhưng hay bị bỏ qua khi xét thăng tiến, nhất là với người chưa lên staff.",
+          "apply": "Nếu là tech lead, hãy gọi tên glue work trong buổi 1:1 và review hiệu suất, xoay vòng nó trong team, và giúp người đang gánh nó biến thành kết quả có thể ghi nhận.",
+          "source": {
+            "title": "Being Glue",
+            "url": "https://noidea.dog/glue"
+          },
+          "kind": "bài đọc"
+        }
+      ]
+    }
+  ],
+  "knowledge": {
+    "title": "Graceful shutdown trên Kubernetes: SIGTERM, preStop và readiness",
+    "body": "Khi pod bị xoá (rolling update, scale down, drain node), Kubernetes gửi SIGTERM cho container và đồng thời gỡ pod khỏi Endpoints. Hai việc này chạy song song, nên trong vài giây đầu kube-proxy, ingress hay load balancer vẫn có thể gửi request mới tới pod đang tắt. Nếu ứng dụng thoát ngay khi nhận SIGTERM, client sẽ thấy lỗi 502 hoặc connection reset dù deploy trông có vẻ suôn sẻ.\n\nCách làm chuẩn: thêm preStop sleep vài giây để chờ traffic ngừng đổ vào, sau đó ứng dụng bắt SIGTERM, ngừng nhận request mới, xử lý xong request đang chạy, đóng connection pool và consumer, rồi mới thoát. terminationGracePeriodSeconds phải lớn hơn tổng thời gian preStop cộng thời gian drain, nếu không kubelet sẽ gửi SIGKILL giữa chừng.\n\nVới worker đọc queue, drain nghĩa là ngừng kéo message mới và commit hoặc nack các message đang xử lý dở. Spring Boot có server.shutdown=graceful, Go có http.Server.Shutdown(ctx); kết hợp với PodDisruptionBudget để vừa không mất request vừa không mất capacity.",
+    "example": "spec:\n  terminationGracePeriodSeconds: 45\n  containers:\n  - name: api\n    lifecycle:\n      preStop:\n        exec:\n          command: [\"sh\", \"-c\", \"sleep 10\"]\n\n// Go\nsig := make(chan os.Signal, 1)\nsignal.Notify(sig, syscall.SIGTERM)\n<-sig\nctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)\ndefer cancel()\nsrv.Shutdown(ctx) // ngừng nhận request mới, chờ request đang chạy xong"
+  },
+  "sources": [
+    {
+      "title": "Spring Framework 7.1 Release Notes",
+      "url": "https://github.com/spring-projects/spring-framework/wiki/Spring-Framework-7.1-Release-Notes"
+    },
+    {
+      "title": "PostgreSQL: Changes to the PostgreSQL Minor Release Schedule",
+      "url": "https://www.postgresql.org/about/news/changes-to-the-postgresql-minor-release-schedule-3482/"
+    },
+    {
+      "title": "PostgreSQL Roadmap",
+      "url": "https://www.postgresql.org/developer/roadmap/"
+    },
+    {
+      "title": "Kubernetes 1.38 Is Coming. Is Your Container Runtime Ready?",
+      "url": "https://www.virtualizationhowto.com/2026/12/kubernetes-1-38-is-coming-is-your-container-runtime-ready/"
+    },
+    {
+      "title": "Kubernetes v1.38 Sneak Peek",
+      "url": "https://kubernetes.io/blog/2026/11/23/kubernetes-v1-38-sneak-peek/"
+    },
+    {
+      "title": "OpenAI API Deprecations",
+      "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+      "title": "MCP release cycle",
+      "url": "https://blog.modelcontextprotocol.io/posts/mcp-release-cycle/"
+    },
+    {
+      "title": "SEP-3398: Release cycle updates",
+      "url": "https://modelcontextprotocol.io/seps/3398-release-cycle-updates"
+    },
+    {
+      "title": "Online migrations at scale (Stripe)",
+      "url": "https://stripe.com/blog/online-migrations"
+    },
+    {
+      "title": "How Temporal Powers Reliable Cloud Operations at Netflix",
+      "url": "https://noise.getoto.net/2025/12/16/how-temporal-powers-reliable-cloud-operations-at-netflix/"
+    },
+    {
+      "title": "TrueNAS 27: Make Your Storage Do More",
+      "url": "https://www.truenas.com/blog/truenas-27-make-your-storage-do-more/"
+    },
+    {
+      "title": "TrueNAS 27 Released with Native S3 Storage and OpenZFS 2.4",
+      "url": "https://linuxiac.com/truenas-27-released-with-native-s3-storage-and-openzfs-2-4/"
+    },
+    {
+      "title": "magnitudedev/magnitude",
+      "url": "https://github.com/magnitudedev/magnitude"
+    },
+    {
+      "title": "GitHub Weekly Trending Snapshot on December 12, 2026",
+      "url": "https://gitstock.org/trending/weekly/2026-12-12"
+    },
+    {
+      "title": "Being Glue (Tanya Reilly)",
+      "url": "https://noidea.dog/glue"
+    }
+  ],
+  "generated_at": "2026-12-12T01:25:16Z"
+}

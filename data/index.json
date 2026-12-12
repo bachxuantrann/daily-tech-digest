@@ -1,5 +1,6 @@
 {
   "dates": [
+    "2026-12-12",
     "2026-12-11",
     "2026-12-10",
     "2026-12-09",
@@ -58,6 +59,7 @@
     "2026-10-17"
   ],
   "summaries": {
+    "2026-12-12": "Kubernetes 1.38 (16/12) bắt runtime tự báo cgroup driver, containerd 1.x sẽ hỏng node; OpenAI đã tắt GPT-5 và o3 trên API; Spring 7.1 deprecate RestTemplate; TrueNAS 27 có S3 native.",
     "2026-12-11": "ClickHouse đạt HA đồng bộ cho Postgres chỉ với một standby nhờ WalListener, AWS làm lại Amplify trên Postgres, GitHub quét secret trong log Actions, và vLLM 0.35 đổi sang Python 3.14, CUDA 13.2.",
     "2026-12-10": "Node.js vá 17 CVE trên cả ba nhánh LTS, Claude API có async tool cho tác vụ chậm, và HashiCorp đóng băng release sau khi bị lấy cắp khoá ký trong CI.",
     "2026-12-09": "Meta trao Velox cho Linux Foundation, agent của Meta tìm ra tiết kiệm nhanh hơn khả năng kiểm chứng, Kubernetes 1.38 thêm nén object trong etcd, và Ai2 mở toàn bộ công thức huấn luyện web agent MolmoWeb 2.",
