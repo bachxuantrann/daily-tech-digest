@@ -1,0 +1,221 @@
+{
+  "date": "2026-12-13",
+  "summary": "Canva cho queue worker tự giảm concurrency khi dependency lỗi, PayPal gom gần 200 MCP server sau một gateway, Spring ra Spring AI Agent, còn ZGC trong JDK 28 tự chọn kích thước heap.",
+  "sections": [
+    {
+      "title": "Backend",
+      "items": [
+        {
+          "title": "JEP 546 vào JDK 28: ZGC tự điều chỉnh kích thước heap, bật bằng cờ opt-in",
+          "summary": "Khi bật -XX:+ZAdaptiveHeapSizing, ZGC không còn mặc định giới hạn heap ở 25% RAM mà co giãn heap để giữ mức CPU dành cho GC quanh mục tiêu -XX:ZGCIntensity (mặc định 5). Tính năng tắt mặc định và các cờ -Xmx/-Xms hiện có vẫn giữ nguyên tác dụng; đi cùng JEP 545 giúp ZGC khởi động và warmup nhanh hơn.",
+          "apply": "Khi lên JDK 28, thử cờ này trên service chạy trong container có memory limit rõ ràng và so lại RSS, p99 và CPU của GC trước khi bỏ -Xmx cố định.",
+          "source": {
+            "title": "JEP 546 Lets ZGC Size Its Own Heap in JDK 28, Behind an Opt-In Flag (InfoQ)",
+            "url": "https://www.infoq.com/news/2026/12/jep-546-jdk-28/"
+          },
+          "published": "2026-12",
+          "kind": "tin"
+        },
+        {
+          "title": "Kotlin 2.5.0: Kotlin/Wasm ổn định, name-based destructuring thành stable, hỗ trợ Java 28",
+          "summary": "Bản phát hành đưa bốn tính năng ngôn ngữ đã preview từ 2.3 đến 2.4 lên stable, gồm name-based destructuring và bộ kiểm tra giá trị trả về bị bỏ qua. Phía JVM hỗ trợ Java 28; value class chứa nhiều thuộc tính có mặt ở dạng experimental.",
+          "apply": "Bật unused return value checker cho code backend Kotlin: nó bắt đúng loại lỗi quên dùng kết quả của copy() hay hàm trả Result.",
+          "source": {
+            "title": "Kotlin 2.5.0 Released (JetBrains Blog)",
+            "url": "https://blog.jetbrains.com/kotlin/2026/12/kotlin-2-5-0-released/"
+          },
+          "published": "2026-12-02",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "DevOps / Cloud",
+      "items": [
+        {
+          "title": "Kueue v0.21 chạy được với Karpenter qua CapacityBuffer: chỉ admit job khi node đã sẵn",
+          "summary": "Trước đây Kueue chỉ chờ capacity được với Cluster Autoscaler qua ProvisioningRequest, nên cluster dùng Karpenter không có cách bắt job batch chờ node. Admission check CapacityBuffer (alpha) cho Kueue giữ quota, xin capacity từ Karpenter, rồi chỉ admit khi buffer có chỗ; quá timeout thì trả quota và xếp hàng lại. Cần Kueue v0.21+ và Karpenter v1.14+ với feature gate tương ứng.",
+          "apply": "Nếu đang chạy job ML hoặc batch trên EKS với Karpenter, thử trên một ClusterQueue riêng để tránh cảnh pod Pending giữ quota trong lúc chờ node.",
+          "source": {
+            "title": "Kueue Now Works with Karpenter: Capacity-Aware Admission with CapacityBuffers (Kubernetes Blog)",
+            "url": "https://kubernetes.io/blog/2026/12/08/kueue-karpenter-capacitybuffers/"
+          },
+          "published": "2026-12-08",
+          "kind": "tin"
+        },
+        {
+          "title": "Docker VMM GA trong Docker Desktop 4.101: lớp ảo hoá riêng cho container",
+          "summary": "Docker VMM thành bản chính thức trên macOS, Windows x86 và Linux. Docker công bố các tác vụ thường gặp nhanh khoảng gấp đôi và RAM được trả lại khi container dừng. Người dùng cũ giữ backend hiện tại sau khi cập nhật và phải tự chuyển; WSL 2, Hyper-V, Apple Virtualization và QEMU vẫn được hỗ trợ.",
+          "apply": "Đo lại thời gian build và test có bind mount lớn trên máy dev trước và sau khi chuyển sang VMM, nhất là trên Windows nơi I/O file qua WSL 2 hay chậm.",
+          "source": {
+            "title": "Announcing Docker VMM GA (Docker Blog)",
+            "url": "https://docker.com/blog/announcing-docker-vmm-ga"
+          },
+          "published": "2026-12-01",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "AI Engineering thực chiến",
+      "items": [
+        {
+          "title": "PayPal MCP Gateway: gần 200 MCP server, 3.318 tool, hơn 3,6 triệu lượt gọi trong một tháng",
+          "summary": "Thay vì nạp schema của hàng nghìn tool vào context, gateway chỉ đưa cho model hai meta-tool: tool_search (tìm tool bằng semantic search) và execute_tool. Quyền được kiểm tra hai lần, lúc tìm tool và ngay trước khi thực thi; server mới được onboard qua kiểm tra mã nguồn, dependency, metadata, và server nhạy cảm phải review thủ công.",
+          "apply": "Khi số tool của agent vượt vài chục, cân nhắc mẫu tool_search cộng execute_tool để giảm token và kiểm tra quyền lại ở bước thực thi, không chỉ lúc xác thực client.",
+          "source": {
+            "title": "PayPal MCP Gateway (PayPal Developer Community Blog)",
+            "url": "https://developer.paypal.com/community/blog/PayPal_MCP_Gateway/"
+          },
+          "published": "2026-12",
+          "kind": "tin"
+        },
+        {
+          "title": "Spring AI Agent 0.8.0: framework agent type-safe cho Java và Kotlin, làm cùng JetBrains",
+          "summary": "Dự án thử nghiệm mới xoay quanh abstraction Agent<I, O>, có agent dạng graph, checkpoint, session, durable execution và client/server A2A. JetBrains ngừng thêm tính năng cho Koog và chuyển ý tưởng sang đây; Spring AI Agent dự kiến nhập vào Spring AI 3.0 khoảng tháng 5/2027, nên API còn có thể đổi.",
+          "apply": "Team Spring đang tự viết vòng lặp agent có thể thử 0.8.0 cho một luồng nội bộ, nhưng chưa nên đưa vào production trước bản 1.0.",
+          "source": {
+            "title": "Introducing Spring AI Agent: Type-Safe Agentic Foundations for Java and Kotlin (Spring Blog)",
+            "url": "https://spring.io/blog/2026/12/03/spring-ai-agent-announcement/"
+          },
+          "published": "2026-12-03",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "System Design & Architecture",
+      "items": [
+        {
+          "title": "Canva dạy queue worker tự chậm lại khi dependency quá tải",
+          "summary": "Worker Backpressure nằm trong thư viện queue dùng chung: mỗi worker ghi nhận thành công hay thất bại sau từng message, khi tỉ lệ lỗi vượt ngưỡng thì bộ điều khiển giảm số message xử lý đồng thời, rồi tự tăng lại khi dependency hồi phục. Mọi thứ chạy cục bộ, không cần coordinator, không thêm network call. Theo InfoQ, qua 32,5 giờ quá tải liên tục, worker xử lý 63,3 triệu message, chỉ 22 message rơi vào DLQ.",
+          "apply": "Nếu consumer đang retry với backoff từng message nhưng giữ nguyên concurrency, cân nhắc chuyển việc điều tiết lên mức concurrency của worker như Canva.",
+          "source": {
+            "title": "Worker Backpressure (Part 1): How we taught our queue workers to slow down (Canva Engineering)",
+            "url": "https://www.canva.dev/blog/engineering/worker-backpressure-part-1-how-we-taught-our-queue-workers-to-slow-down/"
+          },
+          "published": "2026-12",
+          "kind": "tin"
+        },
+        {
+          "title": "Metastable failures in distributed systems (Marc Brooker)",
+          "summary": "Tóm tắt bài HotOS 2021 về loại sự cố mà hệ thống không tự hồi phục dù nguyên nhân ban đầu đã hết, vì một vòng phản hồi như retry, cache lạnh hay timeout giữ nó ở trạng thái quá tải. Đọc cùng bài của Canva ở trên để thấy vì sao giảm tải chủ động ở worker là cách cắt vòng phản hồi đó.",
+          "apply": "Rà các đường gọi có retry nhiều tầng và đặt retry budget hoặc circuit breaker để một sự cố ngắn không biến thành sự cố kéo dài.",
+          "source": {
+            "title": "Metastable Failures in Distributed Systems (Marc's Blog)",
+            "url": "https://brooker.co.za/blog/2021/05/24/metastable/"
+          },
+          "published": "2021-05-24",
+          "kind": "bài đọc"
+        }
+      ]
+    },
+    {
+      "title": "Open Source & công cụ mới",
+      "items": [
+        {
+          "title": "Nixorium: quản lý cả phòng máy NixOS như một máy, cài và cập nhật qua mạng LAN",
+          "summary": "Dự án lên Show HN ngày 3/12, sinh ra từ một phòng lab trường học ở Ý với 30 máy học sinh và một controller. Máy trạm được cài và cập nhật hoàn toàn qua mạng nội bộ, kể cả khi Internet chỉ có sau bước đăng nhập; giấy phép MIT.",
+          "apply": "Phù hợp để thử trên home lab có vài máy NixOS cần cấu hình giống nhau và cập nhật tập trung mà không phụ thuộc Internet.",
+          "source": {
+            "title": "giovantenne/nixorium (GitHub)",
+            "url": "https://github.com/giovantenne/nixorium"
+          },
+          "published": "2026-12-03",
+          "kind": "tin"
+        },
+        {
+          "title": "Forgejo 17.0.3 và 15.0.13 LTS; bản 18.0 dự kiến ra ngày 14/1/2027",
+          "summary": "Hai bản vá ra cùng ngày 10/12: nhánh 17.x được hỗ trợ đến 28/1/2027, còn nhánh LTS 15.0 đến 15/7/2027. Nhánh 18.0 dự kiến tách ngày 17/12.",
+          "apply": "Nếu tự host Forgejo cho home lab hoặc team nhỏ mà không muốn nâng major mỗi quý, dùng nhánh 15.0 LTS và chỉ áp bản vá.",
+          "source": {
+            "title": "Releases (Forgejo)",
+            "url": "https://forgejo.org/releases/"
+          },
+          "published": "2026-12-10",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "Career & kỹ năng mềm",
+      "items": [
+        {
+          "title": "Scaling the Practice of Architecture, Conversationally (Andrew Harmel-Law)",
+          "summary": "Bài giới thiệu architecture advice process: ai cũng được ra quyết định kiến trúc, miễn là trước đó đã hỏi ý kiến người bị ảnh hưởng và người có chuyên môn. Lời khuyên không phải là sự đồng thuận hay giấy phép, người quyết định vẫn chịu trách nhiệm, và quyết định được ghi lại bằng ADR. Đây là cách mở rộng việc ra quyết định khi kiến trúc sư trở thành nút cổ chai.",
+          "apply": "Thử cho team tự quyết một thay đổi kiến trúc tầm trung theo quy trình này, kèm một buổi architecture advisory forum hằng tuần để chia sẻ ADR.",
+          "source": {
+            "title": "Scaling the Practice of Architecture, Conversationally (martinfowler.com)",
+            "url": "https://martinfowler.com/articles/scaling-architecture-conversationally.html"
+          },
+          "published": "2021-12",
+          "kind": "bài đọc"
+        }
+      ]
+    }
+  ],
+  "knowledge": {
+    "title": "Giới hạn concurrency thích ứng theo AIMD",
+    "body": "Một con số concurrency cố định (ví dụ 50 worker gọi một dịch vụ) chỉ đúng khi dịch vụ đó khoẻ. Khi nó chậm hoặc lỗi, 50 request đồng thời cộng với retry chỉ đè thêm tải và kéo dài sự cố.\n\nAIMD (additive increase, multiplicative decrease) là cách TCP điều tiết cửa sổ gửi: mỗi lần thành công thì tăng giới hạn thêm một lượng nhỏ, mỗi lần gặp tín hiệu quá tải (lỗi, timeout, 429, độ trễ vượt ngưỡng) thì nhân giới hạn với hệ số nhỏ hơn 1, thường là 0,5 đến 0,9. Giới hạn hội tụ quanh mức dịch vụ phía sau chịu được và tự tăng lại khi nó hồi phục.\n\nKhi áp dụng, đặt sàn và trần cho giới hạn, chỉ tính các lỗi thật sự do quá tải (đừng giảm tải vì lỗi 400 do input sai), và gắn metric cho giá trị giới hạn hiện tại để thấy lúc hệ thống đang tự giảm tải. Các thư viện như Netflix concurrency-limits hay Envoy adaptive concurrency đã làm sẵn việc này.",
+    "example": "class AimdLimiter:\n    def __init__(self, lo=1, hi=200, start=20):\n        self.lo, self.hi, self.limit = lo, hi, float(start)\n\n    def on_success(self):\n        # tăng chậm: khoảng +1 sau mỗi 'limit' lần thành công\n        self.limit = min(self.hi, self.limit + 1 / self.limit)\n\n    def on_overload(self):  # timeout, 429, 503\n        self.limit = max(self.lo, self.limit * 0.7)\n\n    def allowed(self, in_flight):\n        return in_flight < int(self.limit)"
+  },
+  "sources": [
+    {
+      "title": "JEP 546 Lets ZGC Size Its Own Heap in JDK 28, Behind an Opt-In Flag (InfoQ)",
+      "url": "https://www.infoq.com/news/2026/12/jep-546-jdk-28/"
+    },
+    {
+      "title": "Kotlin 2.5.0 Released (JetBrains Blog)",
+      "url": "https://blog.jetbrains.com/kotlin/2026/12/kotlin-2-5-0-released/"
+    },
+    {
+      "title": "What's new in Kotlin 2.5.0",
+      "url": "https://kotlinlang.org/docs/whatsnew25.html"
+    },
+    {
+      "title": "Kueue Now Works with Karpenter (Kubernetes Blog)",
+      "url": "https://kubernetes.io/blog/2026/12/08/kueue-karpenter-capacitybuffers/"
+    },
+    {
+      "title": "Announcing Docker VMM GA (Docker Blog)",
+      "url": "https://docker.com/blog/announcing-docker-vmm-ga"
+    },
+    {
+      "title": "PayPal MCP Gateway (PayPal Developer Community Blog)",
+      "url": "https://developer.paypal.com/community/blog/PayPal_MCP_Gateway/"
+    },
+    {
+      "title": "Introducing Spring AI Agent (Spring Blog)",
+      "url": "https://spring.io/blog/2026/12/03/spring-ai-agent-announcement/"
+    },
+    {
+      "title": "spring-projects-experimental/spring-ai-agent (GitHub)",
+      "url": "https://github.com/spring-projects-experimental/spring-ai-agent"
+    },
+    {
+      "title": "Worker Backpressure (Part 1) (Canva Engineering)",
+      "url": "https://www.canva.dev/blog/engineering/worker-backpressure-part-1-how-we-taught-our-queue-workers-to-slow-down/"
+    },
+    {
+      "title": "Canva Adds Adaptive Backpressure to Queue Workers to Limit Dependency Overload (InfoQ)",
+      "url": "https://www.infoq.com/news/2026/12/canva-worker-backpressure/"
+    },
+    {
+      "title": "Metastable Failures in Distributed Systems (Marc's Blog)",
+      "url": "https://brooker.co.za/blog/2021/05/24/metastable/"
+    },
+    {
+      "title": "giovantenne/nixorium (GitHub)",
+      "url": "https://github.com/giovantenne/nixorium"
+    },
+    {
+      "title": "Releases (Forgejo)",
+      "url": "https://forgejo.org/releases/"
+    },
+    {
+      "title": "Scaling the Practice of Architecture, Conversationally (martinfowler.com)",
+      "url": "https://martinfowler.com/articles/scaling-architecture-conversationally.html"
+    }
+  ],
+  "generated_at": "2026-12-13T01:24:41Z"
+}
