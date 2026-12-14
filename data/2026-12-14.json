@@ -1,0 +1,260 @@
+{
+  "date": "2026-12-14",
+  "summary": "Lỗ hổng Vite dev server CVE-2026-140097 đang bị khai thác; DuckDB Scales chạy một truy vấn trên nhiều máy; GPT-6.3 Astra ra API với persistent reasoning 24 giờ; Kafka 4.3.2 vá hai lỗi có thể mất dữ liệu.",
+  "sections": [
+    {
+      "title": "Backend",
+      "items": [
+        {
+          "title": "DuckDB Scales: extension cho phép một truy vấn DuckDB chạy phân tán trên nhiều máy",
+          "summary": "DuckDB Labs công bố extension scale-out ngang cho khối lượng trên 100 TB, đảo ngược quan điểm lâu nay là DuckDB chỉ chạy một node. Bản đầu chỉ có trong Athena (preview), bản mã nguồn mở dự kiến nửa đầu 2027; con số 100 TB TPC-H khoảng 57 giây trên 256 worker là benchmark của chính nhà phát triển.",
+          "apply": "Nếu đang dùng DuckDB cho phân tích trên Parquet hoặc Iceberg, chưa cần chuyển sang engine phân tán khác; hãy chờ bản mã nguồn mở và đo trên dữ liệu thật của mình.",
+          "source": {
+            "title": "DuckDB Scales and DuckDB in Amazon Athena",
+            "url": "https://duckdb.org/2026/12/01/duckdb-scales"
+          },
+          "published": "2026-12-01",
+          "kind": "tin"
+        },
+        {
+          "title": "Kafka 4.3.2 vá hai lỗi có thể gây mất dữ liệu",
+          "summary": "Bản patch 4.3.2 sửa khoảng 60 issue so với 4.3.1, đáng chú ý là hai lỗi tiềm ẩn mất dữ liệu; các nhà cung cấp managed Kafka như Instaclustr đã đưa 4.2.2 và 4.3.2 lên GA. Cùng thời điểm, Kafka 3.8 trên Confluent Platform 7.8 hết hỗ trợ chuẩn từ 2/12.",
+          "apply": "Cluster đang ở nhánh 4.3 nên lên 4.3.2 trong đợt bảo trì gần nhất; cluster còn ở 3.x thì lên kế hoạch nâng cấp và kiểm tra client cũ trước broker.",
+          "source": {
+            "title": "Instaclustr for Apache Kafka and Kafka Connect 4.2.2 and 4.3.2 are now generally available",
+            "url": "https://www.instaclustr.com/support/announcements/apache-kafka-and-kafka-connect/instaclustr-for-apache-kafka-and-kafka-connect-4-2-2-and-4-3-2-are-now-generally-available/"
+          },
+          "published": "2026-12-02",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "DevOps / Cloud",
+      "items": [
+        {
+          "title": "Amazon API Gateway có API Portal: kiểm kê API toàn tổ chức, tự nhận diện MCP, A2A và endpoint LLM",
+          "summary": "API Portal dựng inventory các API đứng sau API Gateway, ALB và CloudFront, đánh giá tư thế bảo mật và phân loại endpoint nào là MCP server, A2A hay LLM dựa trên giao thức quan sát được trong traffic. Bảo vệ bằng WAF cho các endpoint này mới ở dạng sắp có; portal cũ không tự chuyển sang.",
+          "apply": "Dùng nó như bước đầu tìm shadow API và MCP server do team tự dựng mà chưa qua review bảo mật.",
+          "source": {
+            "title": "Improve API discoverability with the new Amazon API Gateway portal (AWS Compute Blog)",
+            "url": "https://aws.amazon.com/blogs/compute/improve-api-discoverability-with-the-new-amazon-api-gateway-portal"
+          },
+          "published": "2026-12-08",
+          "kind": "tin"
+        },
+        {
+          "title": "GitLab 19.6.3, 19.5.10, 19.4.12: bản vá bảo mật, lỗi nặng nhất CVSS 8.5",
+          "summary": "Bản phát hành ngày 9/12 cho cả CE và EE sửa nhiều CVE về phân quyền và từ chối dịch vụ; lỗi nặng nhất ảnh hưởng mọi bản từ 18.1 trở đi trước các bản vá. GitLab.com đã được vá, chỉ instance tự host cần hành động.",
+          "apply": "Ai tự host GitLab nên nâng cấp trong tuần này, đồng thời kiểm tra runner và token có quyền rộng.",
+          "source": {
+            "title": "GitLab Patch Release: 19.6.3, 19.5.10, 19.4.12",
+            "url": "https://docs.gitlab.com/releases/patches/patch-release-gitlab-19-6-3-released/"
+          },
+          "published": "2026-12-09",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "AI Engineering thực chiến",
+      "items": [
+        {
+          "title": "GPT-6.3 Astra lên API: context 1,05 triệu token, persistent reasoning chạy tới 24 giờ",
+          "summary": "Model mới giữ giá như 6.2 Astra (8 USD/1M input, 0,40 USD cached, 40 USD output), nhanh hơn khoảng 25% theo OpenAI, chuyển từ 6.2 chỉ cần đổi tên model. Responses API có persistent reasoning (beta) cho phép một request xử lý tới 24 giờ.",
+          "apply": "Request kéo dài hàng giờ cần thiết kế lại theo kiểu job bất đồng bộ (webhook hoặc polling, idempotency key, timeout ở phía client) thay vì giữ kết nối HTTP.",
+          "source": {
+            "title": "GPT-6.3 Astra (OpenAI API docs)",
+            "url": "https://developers.openai.com/api/docs/guides/latest-model/gpt-6.3-astra"
+          },
+          "published": "2026-12-11",
+          "kind": "tin"
+        },
+        {
+          "title": "Claude API: span tracing cho Message Batch và Admin API gắn tag dự án để phân bổ chi phí",
+          "summary": "Từ 10/12, mỗi request trong Message Batch phát ra span anthropic.messages.create khi được xử lý, nên batch không còn là hộp đen trong hệ thống tracing. Cùng ngày có Admin API (beta) quản lý project tag dùng để phân loại usage và chi phí trong tổ chức Enterprise.",
+          "apply": "Nếu đang chạy job batch cho eval hoặc enrichment, nối các span này vào trace hiện có và gắn tag theo team để biết ai tiêu bao nhiêu token.",
+          "source": {
+            "title": "Claude Platform release notes",
+            "url": "https://platform.claude.com/docs/en/release-notes/overview"
+          },
+          "published": "2026-12-10",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "System Design & Architecture",
+      "items": [
+        {
+          "title": "Architecture as Code cho thời agent: bài học từ FINOS CALM",
+          "summary": "Bài trên InfoQ mô tả cách CALM dùng JSON Schema và Spectral lint để biến kiến trúc, pattern tổ chức và security control thành code có version, kiểm chứng được bằng máy. Lập luận chính: mô hình kiến trúc máy đọc được giúp coding agent hiểu hệ thống với ít token hơn đọc mã nguồn, và bắt vi phạm ranh giới ngay ở CLI trước khi mở PR.",
+          "apply": "Thử mô tả ranh giới service và luồng dữ liệu nhạy cảm của một hệ thống nhỏ bằng tệp có schema rồi thêm bước validate vào CI.",
+          "source": {
+            "title": "Architecture as Code for the Agentic AI Era: Lessons from FINOS CALM (InfoQ)",
+            "url": "https://infoq.com/articles/architecture-as-code-finos-calm"
+          },
+          "published": "2026-12-11",
+          "kind": "tin"
+        },
+        {
+          "title": "OpenAI xây ad stack cho ChatGPT từ đầu: LLM điều phối, retrieval ngữ nghĩa, auction tách riêng",
+          "summary": "Thay mô hình request-response truyền thống, một LLM được post-train điều khiển toàn bộ luồng chọn quảng cáo qua tool call cho retrieval, ranking, kiểm tra độ liên quan và đấu giá; phần auction là service riêng, tách khỏi phần trả lời. Đây là case study tốt về việc đặt LLM làm orchestrator nhưng giữ các bước có tính quyết định ở service xác định.",
+          "apply": "Khi đưa LLM vào luồng có tiền, giữ phần tính giá, đấu giá, ghi sổ trong code xác định và để LLM chỉ chọn, gọi tool.",
+          "source": {
+            "title": "Building the ChatGPT ad stack (OpenAI)",
+            "url": "https://openai.com/index/building-chatgpt-ad-stack/"
+          },
+          "published": "2026-10-21",
+          "kind": "bài đọc"
+        }
+      ]
+    },
+    {
+      "title": "Open Source & công cụ mới",
+      "items": [
+        {
+          "title": "context-mode: MCP server giữ output thô của tool ra khỏi context của coding agent",
+          "summary": "Đứng đầu GitHub trending tuần này: plugin chạy local, chặn tool call, thực thi trong subprocess riêng và chỉ trả bản tóm gọn cho agent, kèm lưu lịch sử thao tác vào SQLite để nối phiên. Con số giảm 98% context là benchmark của tác giả; giấy phép là ELv2, không phải OSI.",
+          "apply": "Thử với Claude Code hoặc Codex CLI trên repo có log hoặc output test dài, cài từ repo chính thức mksglu, tránh các bản fork trùng tên.",
+          "source": {
+            "title": "mksglu/context-mode (GitHub)",
+            "url": "https://github.com/mksglu/context-mode"
+          },
+          "published": "2026-12",
+          "kind": "tin"
+        },
+        {
+          "title": "bex: git push là deploy trên hạ tầng của mình, tương thích render.yaml và API của Render",
+          "summary": "Dự án Apache-2.0 dựng trên Kubernetes operator và Argo CD, chạy được như Docker mock cục bộ hoặc trên Hetzner; bex.yml có dạng giống render.yaml, coi agent là người dùng hạng nhất. Tác giả ghi rõ đang ở public alpha.",
+          "apply": "Hợp để thử trên home lab k3s nếu muốn trải nghiệm PaaS kiểu Render; chưa nên đưa vào production.",
+          "source": {
+            "title": "bex-co/bex (GitHub)",
+            "url": "https://github.com/bex-co/bex"
+          },
+          "published": "2026-12",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "Career & kỹ năng mềm",
+      "items": [
+        {
+          "title": "Documenting Architecture Decisions (Michael Nygard)",
+          "summary": "Bài gốc đề xuất Architecture Decision Record: mỗi quyết định kiến trúc là một tệp ngắn gồm bối cảnh, quyết định, trạng thái và hệ quả, lưu cùng repo. Giá trị lớn nhất là người đến sau hiểu vì sao, không chỉ là gì, nên không lật lại quyết định một cách mù quáng.",
+          "apply": "Lần tới team chốt một lựa chọn kỹ thuật đáng tranh luận, viết một ADR một trang trong thư mục docs/adr và link vào PR.",
+          "source": {
+            "title": "Documenting Architecture Decisions (Cognitect)",
+            "url": "https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions"
+          },
+          "published": "2011-11-15",
+          "kind": "bài đọc"
+        },
+        {
+          "title": "On Being A Senior Engineer (John Allspaw)",
+          "summary": "Allspaw định nghĩa senior qua hành vi chứ không qua số năm: chủ động xin phản hồi về code, ước lượng có trách nhiệm, hiểu không phải dự án nào cũng cần làm, nâng người khác lên và chấp nhận trade-off một cách minh bạch. Bài vẫn là thước đo tốt khi tự đánh giá hoặc viết rubric thăng cấp.",
+          "apply": "Đối chiếu danh sách hành vi trong bài với tháng vừa qua của mình và chọn một điểm để luyện có chủ đích.",
+          "source": {
+            "title": "On Being A Senior Engineer (Kitchen Soap)",
+            "url": "https://www.kitchensoap.com/2012/10/25/on-being-a-senior-engineer/"
+          },
+          "published": "2012-10-25",
+          "kind": "bài đọc"
+        }
+      ]
+    },
+    {
+      "title": "Đáng chú ý khác",
+      "items": [
+        {
+          "title": "CVE-2026-140097 trong Vite dev server bị khai thác thật để cài Havoc C2",
+          "summary": "Lỗi escape sai cho phép đọc tệp tuỳ ý và thực thi mã từ xa chỉ bằng một HTTP request, CVSS 9.1; Unit 42 ghi nhận tấn công vào các dev server lộ ra mạng, CISA đưa vào KEV ngày 11/12. Chỉ ảnh hưởng khi chạy với --host hoặc server.host; bản vá là 6.4.6, 7.3.8, 8.1.7, 8.2.5, 8.3.7 và vite-plus 1.5.1.",
+          "apply": "Cập nhật Vite trong mọi repo, rà các môi trường preview hoặc container dev mở port ra ngoài; máy nào đã lộ mà chưa vá thì coi như đã bị xâm nhập.",
+          "source": {
+            "title": "Hackers Exploit Critical Vite Flaw to Deploy Havoc (The Hacker News)",
+            "url": "https://thehackernews.com/2026/12/hackers-exploit-critical-vite-flaw-to.html"
+          },
+          "published": "2026-12-11",
+          "kind": "tin"
+        }
+      ]
+    }
+  ],
+  "knowledge": {
+    "title": "Keyset pagination thay cho OFFSET",
+    "body": "LIMIT/OFFSET buộc database đọc rồi bỏ đi toàn bộ các dòng phía trước, nên trang càng sâu càng chậm, và kết quả bị lặp hoặc sót khi có dòng mới chèn vào giữa hai lần gọi.\n\nKeyset (cursor) pagination nhớ giá trị của dòng cuối trang trước và lọc theo nó, nhờ đó truy vấn đi thẳng vào index và chi phí mỗi trang gần như không đổi. Khoá sắp xếp phải duy nhất, nên thường ghép cột thời gian với id để phá hoà.\n\nCái giá là không nhảy thẳng tới trang N được, và cursor nên được mã hoá (ví dụ base64 của cặp giá trị) để client không phụ thuộc vào cấu trúc bên trong. Hợp nhất cho API danh sách, infinite scroll và các job quét bảng lớn theo lô.",
+    "example": "-- index phù hợp\nCREATE INDEX ON orders (created_at DESC, id DESC);\n\n-- trang đầu\nSELECT id, created_at, total FROM orders\nORDER BY created_at DESC, id DESC LIMIT 50;\n\n-- trang sau: truyền giá trị của dòng cuối trang trước\nSELECT id, created_at, total FROM orders\nWHERE (created_at, id) < ($last_created_at, $last_id)\nORDER BY created_at DESC, id DESC LIMIT 50;"
+  },
+  "sources": [
+    {
+      "title": "DuckDB Scales and DuckDB in Amazon Athena",
+      "url": "https://duckdb.org/2026/12/01/duckdb-scales"
+    },
+    {
+      "title": "Instaclustr for Apache Kafka and Kafka Connect 4.2.2 and 4.3.2 are now generally available",
+      "url": "https://www.instaclustr.com/support/announcements/apache-kafka-and-kafka-connect/instaclustr-for-apache-kafka-and-kafka-connect-4-2-2-and-4-3-2-are-now-generally-available/"
+    },
+    {
+      "title": "Improve API discoverability with the new Amazon API Gateway portal",
+      "url": "https://aws.amazon.com/blogs/compute/improve-api-discoverability-with-the-new-amazon-api-gateway-portal"
+    },
+    {
+      "title": "AWS API Gateway API Portal (InfoQ)",
+      "url": "https://www.infoq.com/news/2026/12/aws-api-gateway-api-portal/"
+    },
+    {
+      "title": "GitLab Patch Release: 19.6.3, 19.5.10, 19.4.12",
+      "url": "https://docs.gitlab.com/releases/patches/patch-release-gitlab-19-6-3-released/"
+    },
+    {
+      "title": "GPT-6.3 Astra (OpenAI API docs)",
+      "url": "https://developers.openai.com/api/docs/guides/latest-model/gpt-6.3-astra"
+    },
+    {
+      "title": "OpenAI GPT-6.3 Astra announcement (9to5Mac)",
+      "url": "https://9to5mac.com/2026/12/11/openai-gpt-6-3-astra-announcement/"
+    },
+    {
+      "title": "Claude Platform release notes",
+      "url": "https://platform.claude.com/docs/en/release-notes/overview"
+    },
+    {
+      "title": "Architecture as Code for the Agentic AI Era: Lessons from FINOS CALM",
+      "url": "https://infoq.com/articles/architecture-as-code-finos-calm"
+    },
+    {
+      "title": "Building the ChatGPT ad stack",
+      "url": "https://openai.com/index/building-chatgpt-ad-stack/"
+    },
+    {
+      "title": "OpenAI ChatGPT LLM ad stack (InfoQ)",
+      "url": "https://infoq.com/news/2026/12/openai-chatgpt-llm-ad-stack"
+    },
+    {
+      "title": "mksglu/context-mode",
+      "url": "https://github.com/mksglu/context-mode"
+    },
+    {
+      "title": "bex-co/bex",
+      "url": "https://github.com/bex-co/bex"
+    },
+    {
+      "title": "Documenting Architecture Decisions",
+      "url": "https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions"
+    },
+    {
+      "title": "On Being A Senior Engineer",
+      "url": "https://www.kitchensoap.com/2012/10/25/on-being-a-senior-engineer/"
+    },
+    {
+      "title": "Hackers Exploit Critical Vite Flaw to Deploy Havoc",
+      "url": "https://thehackernews.com/2026/12/hackers-exploit-critical-vite-flaw-to.html"
+    },
+    {
+      "title": "Vite CVE-2026-140097 dev server RCE exploited (SecurityOnline)",
+      "url": "https://securityonline.info/cve-2026-140097-vite-dev-server-rce-exploited/"
+    }
+  ],
+  "generated_at": "2026-12-14T01:24:09Z"
+}
