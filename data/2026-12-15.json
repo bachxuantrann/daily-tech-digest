@@ -1,0 +1,278 @@
+{
+  "date": "2026-12-15",
+  "summary": "Quarkus 4.0 lên Java 21 và HTTP/3, Go vá lỗi DoS ở ReverseProxy, GKE có IP egress theo namespace, Gemini đổi tool giữa phiên mà giữ cache, cùng hai CVE Kubernetes cần patch.",
+  "sections": [
+    {
+      "title": "Backend",
+      "items": [
+        {
+          "title": "Quarkus 4.0: tối thiểu Java 21, chuyển sang Vert.x 5, Netty 4.2, Jackson 3 và có HTTP/3",
+          "summary": "Bản major đầu tiên kể từ Quarkus 3: bỏ Java 17 (khuyến nghị Java 25), virtual thread thành công dân hạng nhất thay vì dùng reflection, thêm Quarkus Data (Panache kết hợp Jakarta Data repository) và extension quarkus-http3 chạy chung port với HTTPS. Code gọi thẳng API Vert.x sẽ gãy vì callback đã đổi sang Future, và Jackson 2 lên 3 là thay đổi dễ đụng nhất.",
+          "source": {
+            "title": "Quarkus 4.0 (InfoQ)",
+            "url": "https://infoq.com/news/2026/12/quarkus-4-0"
+          },
+          "published": "2026-12",
+          "kind": "tin",
+          "apply": "Trước khi nâng cấp, grep codebase tìm chỗ dùng trực tiếp io.vertx và com.fasterxml.jackson; WebSocket vẫn ở HTTP/1.1 hoặc HTTP/2, đừng kỳ vọng HTTP/3 cho phần đó."
+        },
+        {
+          "title": "Go 1.27.5 và 1.26.12: sáu bản vá bảo mật, có lỗi tốn CPU ở ReverseProxy và IDNA của net/http",
+          "summary": "Bản point release ngày 8/12 sửa sáu lỗi, đáng chú ý là net/http/httputil.ReverseProxy ngốn CPU khi chuyển tiếp request có rất nhiều trailer, và xử lý IDNA trong net/http có thể bị khai thác tương tự. Đây là kiểu lỗi DoS ảnh hưởng trực tiếp tới gateway, proxy nội bộ viết bằng Go.",
+          "source": {
+            "title": "Go 1.27.5 and Go 1.26.12 are released (oss-security)",
+            "url": "https://openwall.com/lists/oss-security/2026/12/08/7"
+          },
+          "published": "2026-12-08",
+          "kind": "tin",
+          "apply": "Rebuild các service Go đang làm proxy hoặc API gateway bằng toolchain mới; với image distroless, nhớ bump cả go directive trong CI chứ không chỉ base image."
+        }
+      ]
+    },
+    {
+      "title": "DevOps / Cloud",
+      "items": [
+        {
+          "title": "GKE granular NAT (preview): IP egress cố định cho từng namespace",
+          "summary": "GKE cho phép gán IP public tĩnh (public NAT) hoặc subnet private NAT riêng cho từng namespace, áp dụng cả Standard lẫn Autopilot. Trước đây egress IP thường gắn với cả node pool hay cluster, nên khi đối tác yêu cầu whitelist IP, team phải tách cluster hoặc dựng egress gateway riêng.",
+          "source": {
+            "title": "GKE granular NAT (Google Cloud Blog)",
+            "url": "https://cloud.google.com/blog/products/networking/gke-granular-nat"
+          },
+          "published": "2026-12-14",
+          "kind": "tin",
+          "apply": "Nếu đang chạy egress gateway chỉ để có IP cố định cho vài service gọi ra ngân hàng hay đối tác, cân nhắc gom chúng vào một namespace dùng granular NAT để bớt một thành phần phải vận hành."
+        },
+        {
+          "title": "Railway tự dựng bare-metal cloud với dưới 50 người",
+          "summary": "Trong phỏng vấn với Pragmatic Engineer, CEO Railway kể việc rời cloud thuê sau các sự cố GCP: tự thiết kế rack, tự viết orchestrator và file system, không dùng Kubernetes, vẫn giữ AWS và GCP để burst khi thiếu máy. Họ nêu thời gian hoàn vốn khoảng ba tháng khi chuyển từ compute thuê sang máy riêng.",
+          "source": {
+            "title": "Building a bare-metal cloud provider (The Pragmatic Engineer)",
+            "url": "https://newsletter.pragmaticengineer.com/p/building-a-bare-metal-cloud-provider"
+          },
+          "published": "2026-12",
+          "kind": "tin",
+          "apply": "Bài hữu ích khi phải lập luận cloud hay on-prem: ghi lại tải nền ổn định (phần đáng mua máy) tách khỏi tải đỉnh (phần nên thuê), thay vì so chi phí tổng."
+        }
+      ]
+    },
+    {
+      "title": "AI Engineering thực chiến",
+      "items": [
+        {
+          "title": "Gemini API cho đổi system instruction và tool giữa cuộc hội thoại mà không phá prompt cache",
+          "summary": "Interactions API (v1beta) có bước system_input mới, cho phép chèn chỉ dẫn hoặc thay danh sách function tool ở giữa phiên; các lượt trước vẫn được cache miễn là system_instruction và tools ở cấp cao nhất không đổi. Chỉ áp dụng cho custom function tool, không cho MCP server hay tool có sẵn, và không nên coi đây là cơ chế phân quyền.",
+          "source": {
+            "title": "Google Adds Mid-Conversation Instructions to Gemini API, Preserving Cache (Unite.AI)",
+            "url": "https://www.unite.ai/google-adds-mid-conversation-instructions-to-gemini-api-preserving-cache/"
+          },
+          "published": "2026-12-03",
+          "kind": "tin",
+          "apply": "Với agent nhiều pha (lập kế hoạch rồi thực thi), giữ prefix cố định và đưa chỉ dẫn theo pha vào cuối context là cách tăng cache hit dùng được cho mọi nhà cung cấp, không riêng Gemini."
+        },
+        {
+          "title": "Claude Managed Agents: permission policy auto cho custom tool (beta)",
+          "summary": "Từ 9/12, custom tool trong Managed Agents dùng được chính sách auto: server đánh giá từng lần gọi, cho phép khi an toàn, chặn khi rủi ro cao và hỏi lại khi không chắc. Ứng dụng của bạn vẫn là bên thực thi custom tool nên phải đọc kết quả đánh giá trên từng event trước khi chạy.",
+          "source": {
+            "title": "Auto mode for custom tools (Claude changelog)",
+            "url": "https://claude.com/changelog/auto-mode-for-custom-tools"
+          },
+          "published": "2026-12-09",
+          "kind": "tin",
+          "apply": "Nếu bật auto, cập nhật SDK trước rồi viết test chắc chắn rằng lệnh bị đánh giá deny thì không bao giờ được thực thi ở phía client."
+        },
+        {
+          "title": "incident.io công khai chi phí AI cho mỗi kỹ sư và cách họ kéo nó xuống",
+          "summary": "Pragmatic Engineer phân tích số liệu của incident.io: chi phí AI đạt đỉnh hồi hè rồi giảm về khoảng 1.600 USD mỗi kỹ sư mỗi tháng, khoảng 80% cho Claude và 20% cho Cursor. Đây là một trong số ít dữ liệu thật về chi phí coding agent ở quy mô công ty (lưu ý tác giả là nhà đầu tư của incident.io).",
+          "source": {
+            "title": "The Pulse: Details of incident.io's AI spend",
+            "url": "https://blog.pragmaticengineer.com/the-pulse-details-of-incident-ios-ai-spend/"
+          },
+          "published": "2026-12-03",
+          "kind": "tin",
+          "apply": "Bắt đầu đo chi phí token theo kỹ sư và theo loại tác vụ ngay bây giờ, trước khi bộ phận tài chính hỏi."
+        }
+      ]
+    },
+    {
+      "title": "System Design & Architecture",
+      "items": [
+        {
+          "title": "Shopify BFCM 2026: 13,1 triệu request/giây ở edge, lần đầu chạy song song hai CDN",
+          "summary": "Bài war room của Shopify Engineering ghi lại cuối tuần BFCM: đỉnh 13,1 triệu request/giây ở edge chia qua Cloudflare và Google, MySQL đạt 71,2 triệu query/giây, tổng 20,8 nghìn tỷ query và 117 PB dữ liệu. Điểm kiến trúc đáng học là chuyển sang multi-CDN để không phụ thuộc một nhà cung cấp edge trong ngày cao điểm.",
+          "source": {
+            "title": "Inside Shopify's BFCM war room (2026)",
+            "url": "https://shopify.engineering/bfcm-war-room"
+          },
+          "published": "2026-12",
+          "kind": "tin",
+          "apply": "Nếu hệ thống có ngày cao điểm kiểu sale, hãy ghi rõ thành phần nào chỉ có một nhà cung cấp (CDN, DNS, payment) và kế hoạch khi nó sập."
+        },
+        {
+          "title": "Scaling your API with rate limiters (Stripe)",
+          "summary": "Bài kinh điển mô tả bốn lớp bảo vệ API của Stripe: rate limiter theo token bucket cho từng user, concurrent request limiter cho endpoint tốn CPU, và hai lớp load shedding ưu tiên traffic quan trọng. Ý chính: rate limit và giới hạn concurrency giải hai bài toán khác nhau và nên đi cùng nhau.",
+          "source": {
+            "title": "Scaling your API with rate limiters (Stripe)",
+            "url": "https://stripe.com/blog/rate-limiters"
+          },
+          "published": "2017-03-30",
+          "kind": "bài đọc",
+          "apply": "Kiểm tra API của bạn: endpoint nặng có giới hạn số request đang chạy đồng thời chưa, hay chỉ có giới hạn request mỗi giây."
+        }
+      ]
+    },
+    {
+      "title": "Open Source & công cụ mới",
+      "items": [
+        {
+          "title": "Just Dashboard: control panel tự host cho một máy Linux duy nhất",
+          "summary": "Dự án AGPL-3.0 vừa lên Show HN, gom deploy app, Docker, database, reverse proxy và TLS, terminal, file, Git và backup vào một giao diện web. Mặc định chỉ truy cập qua Tailscale hoặc SSH tunnel vì panel có quyền tương đương root; cần systemd và Docker, chạy trên x86_64 hoặc ARM64.",
+          "source": {
+            "title": "Show HN: Just Dashboard (hn.today)",
+            "url": "https://hn.today/s/show-hn-just-dashboard-a-self-hosted-control-panel-for-a-single-linux"
+          },
+          "published": "2026-12-14",
+          "kind": "tin",
+          "apply": "Hợp cho một VPS hoặc mini PC trong home lab khi Coolify hay Dokku thấy quá nặng; tuyệt đối đừng mở port ra internet."
+        },
+        {
+          "title": "TracePcap: phân tích PCAP tự host với Suricata, nDPI và LLM chạy local",
+          "summary": "Nạp file PCAP hoặc PCAPNG, công cụ dựng lại thiết bị, sơ đồ mạng, phiên kết nối và cảnh báo từ Suricata và nDPI, so sánh thay đổi giữa các lần capture. Phần LLM là tuỳ chọn và cố ý chỉ nhận server tương thích OpenAI trong LAN như Ollama hay LM Studio; toàn bộ chạy offline được.",
+          "source": {
+            "title": "NotYuSheng/TracePcap",
+            "url": "https://github.com/NotYuSheng/TracePcap"
+          },
+          "published": "2026-12-13",
+          "kind": "tin",
+          "apply": "Thử capture traffic home lab bằng tcpdump trong một ngày rồi nạp vào để xem thiết bị IoT nào đang gọi ra ngoài."
+        }
+      ]
+    },
+    {
+      "title": "Career & kỹ năng mềm",
+      "items": [
+        {
+          "title": "Văn hoá six-pager của Amazon có đang mục đi vì AI?",
+          "summary": "Một cựu principal engineer Amazon cho rằng tài liệu sáu trang giờ do AI viết và AI đọc, làm mất đi chức năng buộc người viết phải nghĩ kỹ; CEO AWS phản bác rằng người viết vẫn phải chịu trách nhiệm với tài liệu. Gergely Orosz hoài nghi tác động thực tế, và bằng chứng hiện chủ yếu là giai thoại.",
+          "source": {
+            "title": "The Pulse: Is Amazon's writing culture collapsing because of AI?",
+            "url": "https://blog.pragmaticengineer.com/the-pulse-is-amazons-writing-culture-collapsing-because-of-ai/"
+          },
+          "published": "2026-12-10",
+          "kind": "tin",
+          "apply": "Khi review design doc, hỏi tác giả một câu về trade-off không có trong tài liệu: cách nhanh nhất để biết họ đã tự nghĩ hay chỉ tự sinh."
+        },
+        {
+          "title": "Writing is culture (James Stanier)",
+          "summary": "Phân biệt văn hoá tài liệu (viết để ghi lại quyết định đã có) với văn hoá viết (viết là cách ra quyết định, thay luôn cuộc họp). Đọc cùng bài về Amazon ở trên để thấy vì sao AI đe doạ cái thứ hai nhiều hơn cái thứ nhất. Một phần bài nằm sau paywall.",
+          "source": {
+            "title": "Writing is culture (The Engineering Manager)",
+            "url": "https://theengineeringmanager.substack.com/p/writing-is-culture"
+          },
+          "published": "2026-06-17",
+          "kind": "bài đọc",
+          "apply": "Lần tới cần chốt một quyết định kỹ thuật, thử gửi một trang viết trước và chỉ họp nếu comment không hội tụ."
+        }
+      ]
+    },
+    {
+      "title": "Đáng chú ý khác",
+      "items": [
+        {
+          "title": "Hai lỗ hổng Kubernetes mức cao: kube-apiserver (CVE-2026-124275) và kube-controller-manager (CVE-2026-126533)",
+          "summary": "Công bố 8/12: lỗi data race trong client-go jsonpath cho phép user có quyền tạo CRD chạy code trong kube-apiserver (CVSS 8.0), và lỗi ở garbage collector của controller-manager có thể làm lộ token service account (CVSS 8.8), ảnh hưởng cluster kubeadm mặc định. Bản vá có ở 1.37.4, 1.36.8, 1.35.12; nhánh 1.34 trở xuống phải nâng minor.",
+          "source": {
+            "title": "Two Kubernetes vulnerabilities (Cyber Security News)",
+            "url": "https://cybersecuritynews.com/two-kubernetes-vulnerabilities/amp/"
+          },
+          "published": "2026-12-08",
+          "kind": "tin",
+          "apply": "Rà ai đang có quyền tạo CustomResourceDefinition trong cluster và lên lịch patch control plane; với EKS, GKE, AKS hãy theo dõi bản vá của nhà cung cấp."
+        },
+        {
+          "title": "PostgreSQL Anonymizer CVE-2026-136494 (CVSS 9.9): role thường chạy code với quyền superuser",
+          "summary": "Extension che dữ liệu của Dalibo cho phép bất kỳ role đăng nhập nào thực thi code với quyền của superuser đã cài extension, khi bảng dữ liệu giả đã được nạp bằng anon.init(). Ảnh hưởng từ 0.10.0 tới trước 3.4.0; chưa ghi nhận khai thác thật.",
+          "source": {
+            "title": "CVE-2026-136494: DALIBO PostgreSQL Anonymizer Privilege Escalation",
+            "url": "https://securityonline.info/cve-watchtower/cve-2026-136494/"
+          },
+          "published": "2026-12",
+          "kind": "tin",
+          "apply": "Nếu dùng anon để tạo bản dump đã che cho môi trường dev hoặc staging, nâng lên 3.4.0 ngay, kể cả trên các database chỉ dùng nội bộ."
+        }
+      ]
+    }
+  ],
+  "knowledge": {
+    "title": "Token bucket: rate limit cho phép burst mà vẫn giữ tốc độ trung bình",
+    "body": "Token bucket gồm một cái xô dung lượng B và tốc độ nạp r token mỗi giây. Mỗi request lấy một token; xô rỗng thì từ chối (HTTP 429 kèm Retry-After). Nhờ vậy client được phép bắn một loạt tối đa B request, nhưng về lâu dài không vượt quá r request/giây, mềm dẻo hơn fixed window vốn cho phép gấp đôi giới hạn ở ranh giới hai cửa sổ.\n\nKhông cần chạy tiến trình nạp token: chỉ lưu số token và thời điểm cập nhật cuối, mỗi lần có request thì tính bù token theo thời gian đã trôi qua. Khi có nhiều instance, trạng thái phải nằm ở chỗ dùng chung như Redis, và phép đọc, tính, ghi phải nguyên tử, nên dùng Lua script thay vì GET rồi SET từ ứng dụng.\n\nToken bucket chỉ giới hạn tốc độ, không giới hạn số request đang chạy đồng thời; với endpoint nặng hãy thêm concurrency limit. Nhớ đặt TTL cho key để user không hoạt động không chiếm bộ nhớ mãi.",
+    "example": "-- KEYS[1]=bucket key, ARGV: capacity, rate/giây, now (ms)\nlocal cap, rate, now = tonumber(ARGV[1]), tonumber(ARGV[2]), tonumber(ARGV[3])\nlocal s = redis.call('HMGET', KEYS[1], 'tokens', 'ts')\nlocal tokens = tonumber(s[1]) or cap\nlocal ts = tonumber(s[2]) or now\ntokens = math.min(cap, tokens + (now - ts) / 1000 * rate)\nlocal ok = 0\nif tokens >= 1 then tokens = tokens - 1; ok = 1 end\nredis.call('HSET', KEYS[1], 'tokens', tokens, 'ts', now)\nredis.call('PEXPIRE', KEYS[1], math.ceil(cap / rate * 1000))\nreturn ok"
+  },
+  "sources": [
+    {
+      "title": "Quarkus 4.0 (InfoQ)",
+      "url": "https://infoq.com/news/2026/12/quarkus-4-0"
+    },
+    {
+      "title": "Go 1.27.5 and Go 1.26.12 are released (oss-security)",
+      "url": "https://openwall.com/lists/oss-security/2026/12/08/7"
+    },
+    {
+      "title": "GKE granular NAT (Google Cloud Blog)",
+      "url": "https://cloud.google.com/blog/products/networking/gke-granular-nat"
+    },
+    {
+      "title": "Building a bare-metal cloud provider (The Pragmatic Engineer)",
+      "url": "https://newsletter.pragmaticengineer.com/p/building-a-bare-metal-cloud-provider"
+    },
+    {
+      "title": "Google Adds Mid-Conversation Instructions to Gemini API, Preserving Cache (Unite.AI)",
+      "url": "https://www.unite.ai/google-adds-mid-conversation-instructions-to-gemini-api-preserving-cache/"
+    },
+    {
+      "title": "Auto mode for custom tools (Claude changelog)",
+      "url": "https://claude.com/changelog/auto-mode-for-custom-tools"
+    },
+    {
+      "title": "The Pulse: Details of incident.io's AI spend",
+      "url": "https://blog.pragmaticengineer.com/the-pulse-details-of-incident-ios-ai-spend/"
+    },
+    {
+      "title": "Inside Shopify's BFCM war room (2026)",
+      "url": "https://shopify.engineering/bfcm-war-room"
+    },
+    {
+      "title": "Scaling your API with rate limiters (Stripe)",
+      "url": "https://stripe.com/blog/rate-limiters"
+    },
+    {
+      "title": "Show HN: Just Dashboard (hn.today)",
+      "url": "https://hn.today/s/show-hn-just-dashboard-a-self-hosted-control-panel-for-a-single-linux"
+    },
+    {
+      "title": "NotYuSheng/TracePcap",
+      "url": "https://github.com/NotYuSheng/TracePcap"
+    },
+    {
+      "title": "The Pulse: Is Amazon's writing culture collapsing because of AI?",
+      "url": "https://blog.pragmaticengineer.com/the-pulse-is-amazons-writing-culture-collapsing-because-of-ai/"
+    },
+    {
+      "title": "Writing is culture (The Engineering Manager)",
+      "url": "https://theengineeringmanager.substack.com/p/writing-is-culture"
+    },
+    {
+      "title": "Two Kubernetes vulnerabilities (Cyber Security News)",
+      "url": "https://cybersecuritynews.com/two-kubernetes-vulnerabilities/amp/"
+    },
+    {
+      "title": "CVE-2026-136494: DALIBO PostgreSQL Anonymizer Privilege Escalation",
+      "url": "https://securityonline.info/cve-watchtower/cve-2026-136494/"
+    },
+    {
+      "title": "Quarkus 4.0 released (quarkus.io)",
+      "url": "https://quarkus.io/blog/quarkus-4-0-released/"
+    }
+  ],
+  "generated_at": "2026-12-15T01:25:24Z"
+}

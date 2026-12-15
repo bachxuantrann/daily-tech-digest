@@ -1,5 +1,6 @@
 {
   "dates": [
+    "2026-12-15",
     "2026-12-14",
     "2026-12-13",
     "2026-12-12",
@@ -61,6 +62,7 @@
     "2026-10-17"
   ],
   "summaries": {
+    "2026-12-15": "Quarkus 4.0 lên Java 21 và HTTP/3, Go vá lỗi DoS ở ReverseProxy, GKE có IP egress theo namespace, Gemini đổi tool giữa phiên mà giữ cache, cùng hai CVE Kubernetes cần patch.",
     "2026-12-14": "Lỗ hổng Vite dev server CVE-2026-140097 đang bị khai thác; DuckDB Scales chạy một truy vấn trên nhiều máy; GPT-6.3 Astra ra API với persistent reasoning 24 giờ; Kafka 4.3.2 vá hai lỗi có thể mất dữ liệu.",
     "2026-12-13": "Canva cho queue worker tự giảm concurrency khi dependency lỗi, PayPal gom gần 200 MCP server sau một gateway, Spring ra Spring AI Agent, còn ZGC trong JDK 28 tự chọn kích thước heap.",
     "2026-12-12": "Kubernetes 1.38 (16/12) bắt runtime tự báo cgroup driver, containerd 1.x sẽ hỏng node; OpenAI đã tắt GPT-5 và o3 trên API; Spring 7.1 deprecate RestTemplate; TrueNAS 27 có S3 native.",
