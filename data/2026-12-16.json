@@ -1,0 +1,244 @@
+{
+  "date": "2026-12-16",
+  "summary": "Shopify viết lại Storefront Renderer bằng Rust trong 90 ngày nhờ vòng kiểm chứng tự động; OpenTelemetry Transform processor lên v1; Copilot cho model viết chương trình để gọi tool; LeadDev cảnh báo code AI trông đúng nhưng sai.",
+  "sections": [
+    {
+      "title": "Backend",
+      "items": [
+        {
+          "title": "Shopify viết lại Storefront Renderer từ Ruby sang Rust trong khoảng 90 ngày, kịp Black Friday",
+          "summary": "Một nhóm nhỏ dùng một đội AI agent cùng làm việc theo một bộ spec chung. Họ dựng vòng kiểm chứng trước khi port hàng loạt: bản Rust đi từ 20 spec lên hơn 34.000 spec và được so với bản Ruby qua hơn một tỉ lượt request thật. Shopify cho biết bản mới dùng khoảng một nửa CPU và có median latency bằng một nửa, và đã chạy qua Black Friday mà không gặp sự cố. Đây là số liệu do Shopify tự công bố.",
+          "apply": "Trước khi viết lại một service quan trọng, hãy dựng bộ spec và cơ chế so kết quả với bản cũ trên traffic thật trước, rồi mới bắt đầu port.",
+          "source": {
+            "title": "90 days to Black Friday: Rewriting Shopify's Storefront Renderer in Rust",
+            "url": "https://shopify.engineering/rust"
+          },
+          "published": "2026-12-08",
+          "kind": "tin"
+        },
+        {
+          "title": "FastAPI 0.166.0 thêm lifespan dependencies",
+          "summary": "Giờ có thể khai báo dependency với scope=\"lifespan\": nó chạy một lần lúc app khởi động, dọn dẹp bằng yield lúc tắt, và endpoint hay dependency khác lấy tài nguyên đó qua Depends() như bình thường. Lifespan dependency còn có thể phụ thuộc vào nhau, ví dụ nạp settings trước rồi mới tạo connection pool. Docs khuyên dùng cách này thay cho startup/shutdown event cũ.",
+          "apply": "Chuyển việc tạo connection pool, HTTP client và cache client sang lifespan dependency để test dễ override hơn, và giữ session DB ở scope request.",
+          "source": {
+            "title": "FastAPI release notes",
+            "url": "https://fastapi.tiangolo.com/release-notes/"
+          },
+          "published": "2026-12-09",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "DevOps / Cloud",
+      "items": [
+        {
+          "title": "OpenTelemetry Transform processor lên v1, cấu hình được đóng băng cho cả dòng 1.x",
+          "summary": "Từ opentelemetry-collector-contrib v1.6.0, Transform processor (sửa trace, metric và log bằng OTTL ngay trong Collector) ổn định cho cả ba loại tín hiệu. Đây là processor hay dùng nhất để xoá PII, chuẩn hoá attribute và giảm cardinality trước khi đẩy về backend. Bản v1 cam kết cú pháp cấu hình không đổi trong suốt dòng 1.x.",
+          "apply": "Đưa các rule làm sạch attribute (xoá header nhạy cảm, gộp label cardinality cao) vào Transform processor ở Collector, đừng rải logic này trong code từng service.",
+          "source": {
+            "title": "Transform processor reaches v1",
+            "url": "https://opentelemetry.io/blog/2026/transform-processor-v1/"
+          },
+          "published": "2026-12-15",
+          "kind": "tin"
+        },
+        {
+          "title": "Kubernetes và etcd cảnh báo về sorona.xyz, một trang tự nhận là kênh nhận báo cáo lỗ hổng",
+          "summary": "Maintainer Kubernetes và etcd ra tuyên bố chung: trang này tự giới thiệu là kênh tiếp nhận lỗ hổng và trả bug bounty cho hai dự án, nhưng không được uỷ quyền. Kênh hợp lệ duy nhất là email cho Security Response Committee hoặc HackerOne. Lỗ hổng gửi qua kênh lạ có thể bị lộ trước khi có bản vá.",
+          "apply": "Nếu team có quy trình báo lỗ hổng cho dự án upstream, ghi rõ kênh chính thức (SECURITY.md của từng dự án) vào runbook.",
+          "source": {
+            "title": "Joint Statement on sorona.xyz and Vulnerability Disclosures",
+            "url": "https://kubernetes.io/blog/2026/12/15/sorona-statement/"
+          },
+          "published": "2026-12-15",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "AI Engineering thực chiến",
+      "items": [
+        {
+          "title": "GitHub Copilot có programmatic tool calling (public preview): model viết một chương trình JavaScript để gọi tool",
+          "summary": "Thay vì gọi từng tool rồi đợi kết quả ở mỗi vòng, Copilot viết một đoạn JavaScript chạy qua tool run_program để nối các lời gọi phụ thuộc nhau, lặp và lọc dữ liệu, nên model chỉ thấy kết quả cuối. Tính năng có trên Copilot CLI, app, VS Code và Copilot SDK, mặc định tắt. Mọi lời gọi tool bên trong vẫn đi qua permission prompt, hook và sandbox như cũ. GitHub chưa công bố số liệu về lượng token tiết kiệm được.",
+          "apply": "Nếu agent của bạn hay gọi nhiều tool nối tiếp (liệt kê rồi lọc rồi đọc chi tiết), thử mẫu code execution này để giảm số vòng gọi model và giữ output thô ra khỏi context.",
+          "source": {
+            "title": "GitHub Copilot lets AI write code instead of calling tools one by one (GCN)",
+            "url": "https://gcn.com/github-copilot-lets-write-code-instead/23930/"
+          },
+          "published": "2026-12-10",
+          "kind": "tin"
+        },
+        {
+          "title": "MiniMax M4: model MoE khoảng 2,74 nghìn tỉ tham số cho coding agent chạy dài, context 1 triệu token",
+          "summary": "M4 có khoảng 66B tham số hoạt động cho mỗi token, nhắm vào việc sửa codebase lớn liên tục trong nhiều giờ. Giá API là 0,80 USD cho mỗi triệu token input và 3,10 USD cho mỗi triệu token output. Open weights sẽ ra sau khi đánh giá an toàn xong, dự kiến trong vài tuần. Benchmark do chính MiniMax công bố cho thấy M4 vẫn xếp sau các model đóng hàng đầu.",
+          "apply": "Có thể đưa vào nhóm model rẻ trong router cho các task coding dài ít rủi ro, nhưng hãy tự chạy eval trên repo của mình trước khi dựa vào benchmark của hãng.",
+          "source": {
+            "title": "MiniMax M4: The Intelligence Frontier Under Compute Constraints",
+            "url": "https://minimax.io/blog/m4"
+          },
+          "published": "2026-12-03",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "System Design & Architecture",
+      "items": [
+        {
+          "title": "Move Fast and Fix Things (GitHub): thay code lõi bằng cách chạy song song bản cũ và bản mới trên production",
+          "summary": "GitHub kể lại việc thay engine merge bằng bản viết trên libgit2. Họ dùng Scientist để chạy cả hai đường code trên request thật, chỉ trả kết quả của bản cũ cho người dùng, rồi ghi lại mọi khác biệt về kết quả và thời gian chạy. Cách này cũng là nền cho vòng kiểm chứng trong bản viết lại bằng Rust của Shopify ở trên.",
+          "apply": "Khi refactor một hàm quan trọng, chạy bản mới ở chế độ shadow trên một phần traffic, ghi log các khác biệt và chỉ chuyển sang bản mới khi tỉ lệ khác biệt bằng 0 trong một khoảng thời gian.",
+          "source": {
+            "title": "Move Fast and Fix Things",
+            "url": "https://github.blog/engineering/engineering-principles/move-fast/"
+          },
+          "published": "2015-12-15",
+          "kind": "bài đọc"
+        },
+        {
+          "title": "How to do distributed locking (Martin Kleppmann)",
+          "summary": "Bài phân tích vì sao lock dựa trên lease (như Redlock) không an toàn khi process bị dừng do GC pause hoặc mạng chậm: lock hết hạn trong lúc process vẫn tưởng mình đang giữ. Kleppmann chỉ ra cách khắc phục là fencing token tăng dần và phân biệt hai mục đích của lock: để tối ưu hiệu năng hay để đảm bảo tính đúng đắn.",
+          "apply": "Nếu dùng lock Redis để bảo vệ tính đúng đắn của dữ liệu, bắt tầng lưu trữ kiểm tra fencing token hoặc version; nếu không làm được thì chuyển sang hệ đồng thuận như etcd hoặc ZooKeeper.",
+          "source": {
+            "title": "How to do distributed locking",
+            "url": "https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html"
+          },
+          "published": "2016-02-08",
+          "kind": "bài đọc"
+        }
+      ]
+    },
+    {
+      "title": "Open Source & công cụ mới",
+      "items": [
+        {
+          "title": "Syncthing 2.2.0 vá lỗi đọc trộm dữ liệu giữa các folder (CVE-2026-147690)",
+          "summary": "Từ bản 1.12.0 đến trước 2.2.0, một thiết bị đã được chấp nhận và có chung ít nhất một folder có thể gửi block request vượt quá cuối file để đọc phần bộ nhớ còn sót lại, trong đó có dữ liệu thuộc folder nó không được chia sẻ. CISA chưa ghi nhận lỗi này bị khai thác thật.",
+          "apply": "Cập nhật Syncthing trên NAS và các máy trong home lab lên 2.2.0, nhất là khi bạn chia sẻ một vài folder với thiết bị của người khác.",
+          "source": {
+            "title": "Syncthing 1.12.0 before 2.2.0 information disclosure via uncleared block request buffers (VulnCheck)",
+            "url": "https://www.vulncheck.com/advisories/syncthing-1.12.0-before-2.2.0-information-disclosure-via-uncleared-block-request-buffers"
+          },
+          "published": "2026-12-09",
+          "kind": "tin"
+        },
+        {
+          "title": "pg_log_streamer 1.0.0: extension đẩy log PostgreSQL ra ngoài qua QUIC",
+          "summary": "Bản phát hành công khai đầu tiên của một extension viết bằng Rust trên pgrx. Nó gửi từng bản ghi log của server qua QUIC tới nơi thu thập, nên không cần agent đi đọc file log. Hỗ trợ PostgreSQL 14 đến 18.",
+          "apply": "Phù hợp để thử trên Postgres trong home lab nếu bạn muốn gom log tập trung mà không chạy thêm Filebeat hay Vector bên cạnh database. Dự án còn mới, chưa nên đưa lên production.",
+          "source": {
+            "title": "pg_log_streamer 1.0.0 released",
+            "url": "https://www.postgresql.org/about/news/pg_log_streamer-100-released-3490/"
+          },
+          "published": "2026-12-15",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "Career & kỹ năng mềm",
+      "items": [
+        {
+          "title": "LeadDev: AI làm code tệ trông như code tốt",
+          "summary": "Code do AI viết thường gọn, đặt tên đẹp, có test, nên dễ lọt qua review dù logic sai hoặc không giải quyết đúng bài toán. Tác giả đề xuất năm chốt kiểm tra xếp từ rẻ đến đắt (lint, type, test tự động, rồi mới tới người) để reviewer dành sức cho câu hỏi: cách làm này có đúng không. Báo cáo AI Code Review 2026 của LeadDev cho thấy chỉ 26% người được hỏi nói họ hiểu hết code AI mà họ review.",
+          "apply": "Thêm vào template PR một mục bắt tác giả tự giải thích vì sao chọn cách làm đó; reviewer đọc mục này trước khi đọc diff.",
+          "source": {
+            "title": "AI makes bad code look good",
+            "url": "https://leaddev.com/ai/ai-makes-bad-code-look-good"
+          },
+          "published": "2026-12-15",
+          "kind": "tin"
+        },
+        {
+          "title": "LeadDev: engineering đang gặp vấn đề agent không ai làm chủ",
+          "summary": "Bài lập luận rằng mỗi AI agent tạo thay đổi trong codebase cần có một người chủ được ghi tên, vì chỉ review thôi không bắt được hết lỗi trong code agent viết. Khi agent hỏng hay gây sự cố, phải rõ ai chịu trách nhiệm sửa và ai quyết định tắt nó.",
+          "apply": "Ghi agent vào danh mục service như một thành phần có owner, on-call và quyền hạn rõ ràng, giống cách bạn quản lý một microservice.",
+          "source": {
+            "title": "Engineering has an agent ownership problem",
+            "url": "https://leaddev.com/ai/engineering-has-an-agent-ownership-problem"
+          },
+          "published": "2026-12-09",
+          "kind": "tin"
+        }
+      ]
+    }
+  ],
+  "knowledge": {
+    "title": "Bulkhead: tách tài nguyên để một dependency chậm không kéo sập cả service",
+    "body": "Bulkhead lấy tên từ các vách ngăn kín nước trong thân tàu: một khoang thủng thì nước không tràn sang khoang khác. Trong backend, nếu mọi lời gọi ra ngoài dùng chung một thread pool hoặc connection pool, chỉ cần một dependency chậm là các request chờ nó sẽ chiếm hết pool, và cả những endpoint không liên quan cũng bị treo theo.\n\nCách làm là cấp cho mỗi dependency (hoặc mỗi nhóm khách hàng) một quota riêng: pool riêng, semaphore riêng hoặc giới hạn số request đồng thời riêng. Khi hết quota thì từ chối ngay (fail fast) hoặc trả fallback, không xếp hàng vô hạn. Bulkhead thường đi cùng timeout và circuit breaker: timeout giới hạn thời gian chờ, bulkhead giới hạn số lượng đang chờ, circuit breaker ngừng gọi khi lỗi kéo dài.\n\nKích thước mỗi khoang có thể ước lượng theo định luật Little: số request đồng thời bằng throughput nhân latency. Ví dụ 200 request/giây với p99 là 50ms thì cần khoảng 10 slot, cộng thêm biên an toàn.",
+    "example": "# Python asyncio: mỗi dependency một semaphore riêng\nimport asyncio\n\nlimits = {\n    \"payment\": asyncio.Semaphore(10),\n    \"recommendation\": asyncio.Semaphore(5),\n}\n\nasync def call(dep, coro_fn, timeout=0.5):\n    sem = limits[dep]\n    if sem.locked():  # hết slot: từ chối ngay, không xếp hàng\n        raise RuntimeError(f\"bulkhead full: {dep}\")\n    async with sem:\n        return await asyncio.wait_for(coro_fn(), timeout)\n\n# recommendation chậm chỉ làm đầy 5 slot của nó,\n# payment vẫn còn đủ 10 slot riêng."
+  },
+  "sources": [
+    {
+      "title": "90 days to Black Friday: Rewriting Shopify's Storefront Renderer in Rust",
+      "url": "https://shopify.engineering/rust"
+    },
+    {
+      "title": "FastAPI release notes",
+      "url": "https://fastapi.tiangolo.com/release-notes/"
+    },
+    {
+      "title": "FastAPI: Lifespan",
+      "url": "https://fastapi.tiangolo.com/advanced/lifespan/"
+    },
+    {
+      "title": "Transform processor reaches v1",
+      "url": "https://opentelemetry.io/blog/2026/transform-processor-v1/"
+    },
+    {
+      "title": "Joint Statement on sorona.xyz and Vulnerability Disclosures",
+      "url": "https://kubernetes.io/blog/2026/12/15/sorona-statement/"
+    },
+    {
+      "title": "GitHub Copilot lets AI write code instead of calling tools one by one (GCN)",
+      "url": "https://gcn.com/github-copilot-lets-write-code-instead/23930/"
+    },
+    {
+      "title": "GitHub Copilot adds opt-in programmatic tool calling in public preview",
+      "url": "https://letsdatascience.com/news/github-copilot-adds-opt-in-programmatic-tool-calling-in-publ-6080d949"
+    },
+    {
+      "title": "MiniMax M4: The Intelligence Frontier Under Compute Constraints",
+      "url": "https://minimax.io/blog/m4"
+    },
+    {
+      "title": "MiniMax launches M4 flagship model (TechNode)",
+      "url": "https://technode.com/2026/12/04/minimax-launches-m4-flagship-model-with-million-token-context-and-domestic-chip-support/"
+    },
+    {
+      "title": "Move Fast and Fix Things",
+      "url": "https://github.blog/engineering/engineering-principles/move-fast/"
+    },
+    {
+      "title": "How to do distributed locking",
+      "url": "https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html"
+    },
+    {
+      "title": "Syncthing 1.12.0 before 2.2.0 information disclosure (VulnCheck)",
+      "url": "https://www.vulncheck.com/advisories/syncthing-1.12.0-before-2.2.0-information-disclosure-via-uncleared-block-request-buffers"
+    },
+    {
+      "title": "Self-Hosted Weekly: Week 50, 2026",
+      "url": "https://blog.elest.io/self-hosted-weekly-week-50-2026-syncthing-fix-openwrt-support-cut-go-quantum-safe/"
+    },
+    {
+      "title": "pg_log_streamer 1.0.0 released",
+      "url": "https://www.postgresql.org/about/news/pg_log_streamer-100-released-3490/"
+    },
+    {
+      "title": "AI makes bad code look good",
+      "url": "https://leaddev.com/ai/ai-makes-bad-code-look-good"
+    },
+    {
+      "title": "The LeadDev AI Code Review Report 2026",
+      "url": "https://leaddev.com/the-ai-code-review-report-2026"
+    },
+    {
+      "title": "Engineering has an agent ownership problem",
+      "url": "https://leaddev.com/ai/engineering-has-an-agent-ownership-problem"
+    }
+  ],
+  "generated_at": "2026-12-16T01:25:42Z"
+}
