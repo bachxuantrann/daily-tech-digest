@@ -1,0 +1,227 @@
+{
+  "date": "2026-12-17",
+  "summary": "Kubernetes 1.38 chính thức ra mắt; NemesIIS trên IIS/ASP.NET Framework bị khai thác diện rộng; Python 3.16 có toán tử ??; Lyft đưa thanh toán vào load test production bằng provider giả.",
+  "sections": [
+    {
+      "title": "Backend",
+      "items": [
+        {
+          "title": "Python 3.16 sẽ có toán tử ?? (PEP 824 được chấp nhận có điều kiện)",
+          "summary": "Steering Council chấp nhận PEP 824 với điều kiện bỏ toán tử gán ??=, chỉ giữ a ?? b: trả về a nếu a không phải None, ngược lại trả về b. Khác với or, giá trị falsy như 0, chuỗi rỗng hay list rỗng vẫn được giữ nguyên; phần truy cập an toàn kiểu a?.b nằm ở PEP 823 riêng và chưa được quyết.",
+          "apply": "Rà các chỗ đang viết x or default với dữ liệu có thể là 0 hoặc rỗng (timeout, limit, page size): đó là bug tiềm ẩn ngay cả trước khi 3.16 ra, hãy đổi sang x if x is not None else default.",
+          "source": {
+            "title": "PEP 824: None-coalescing operators (thảo luận và quyết định của Steering Council)",
+            "url": "https://discuss.python.org/t/pep-824-none-coalescing-operators/109161/93"
+          },
+          "published": "2026-12",
+          "kind": "tin"
+        },
+        {
+          "title": "AWS Advanced Rust Wrapper 1.0 cho tokio-postgres và sqlx: failover Aurora nhanh hơn ngay trong driver",
+          "summary": "AWS phát hành bản 1.0 của bộ wrapper Rust bọc quanh tokio-postgres và sqlx, đưa mọi thao tác qua một chuỗi plugin xử lý topology cluster, failover, xác thực IAM; có kèm crate cho deadpool. Bản 1.0 mới chỉ hỗ trợ sqlx 0.8.",
+          "apply": "Nếu service Rust đang nối Aurora PostgreSQL qua DNS cluster endpoint và từng bị treo vài chục giây khi failover, thử wrapper này trên staging và đo thời gian phục hồi bằng một lần failover chủ động.",
+          "source": {
+            "title": "aws-advanced-rust-wrapper-tokio-postgres (docs.rs)",
+            "url": "https://docs.rs/aws-advanced-rust-wrapper-tokio-postgres"
+          },
+          "published": "2026-12-10",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "DevOps / Cloud",
+      "items": [
+        {
+          "title": "Kubernetes 1.38 chính thức phát hành ngày 16/12, hỗ trợ tới 28/2/2028",
+          "summary": "Bản 1.38 có 69 enhancement (12 stable, 28 beta, 29 alpha); điểm nổi bật là cấp CPU, memory, hugepage cho cả Pod thay vì từng container, và DRA hỗ trợ thiết bị phân vùng như GPU. Thay đổi dễ gây sự cố khi nâng cấp: kubelet không còn tự đặt cgroup driver mà dựa vào container runtime báo qua CRI, và pod có request bằng limit memory sẽ không được dùng swap ở chế độ LimitedSwap.",
+          "apply": "Trước khi lên 1.38, kiểm tra phiên bản containerd hoặc CRI-O trên mọi node pool đã đủ mới để báo cgroup driver, rồi nâng cấp một node pool thử trước.",
+          "source": {
+            "title": "Kubernetes 1.38 Makes Pod Resource Resizing, GPU Partitioning Stable (Linuxiac)",
+            "url": "https://linuxiac.com/kubernetes-1-38-makes-pod-resource-resizing-gpu-partitioning-stable/"
+          },
+          "published": "2026-12-16",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "AI Engineering thực chiến",
+      "items": [
+        {
+          "title": "Gemini Transcribe 1 và Transcribe Live 1: speech-to-text cho file dài 8 giờ và cho voice agent",
+          "summary": "Google tách hai model: bản batch nhận tới 8 giờ audio trong một request, có timestamp từng từ, tách tới 8 người nói và nhận tới 1.000 thuật ngữ tuỳ chỉnh; bản Live dành cho streaming thời gian thực. Giá ước tính khoảng 0,19 USD mỗi giờ audio ghi sẵn và 0,38 USD mỗi giờ streaming, có trên Gemini API và AI Studio.",
+          "apply": "Nếu đang chạy Whisper tự host cho biên bản họp hay ghi âm tổng đài, tính thử chi phí GPU mỗi giờ audio hiện tại so với mức 0,19 USD và chạy một bộ mẫu có thuật ngữ nội bộ để so độ chính xác.",
+          "source": {
+            "title": "Accurate, robust transcription for real-world audio (Google)",
+            "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-transcribe-1/"
+          },
+          "published": "2026-12-10",
+          "kind": "tin"
+        },
+        {
+          "title": "LangChain State of Agent Engineering 2027: phần tốn công nhất là đưa nghiệp vụ vào agent, không phải model",
+          "summary": "Khảo sát hơn 1.100 người làm agent cho thấy logic nghiệp vụ là phần ngốn thời gian nhất trước khi lên production (41%), và 'knowledge engineering' (ngữ cảnh doanh nghiệp, memory, chuyên gia nghiệp vụ) được coi là trụ cột mới. Các bài phân tích kèm theo nhấn mạnh bảo mật và tuân thủ là rào cản triển khai lớn hơn chất lượng output, và eval được dùng rộng nhưng ít team thực sự tin vào nó.",
+          "apply": "Khi lập kế hoạch một agent nội bộ, dành thời gian riêng cho việc viết lại quy tắc nghiệp vụ và bộ eval cùng người nắm nghiệp vụ, thay vì dồn công vào thử nhiều model.",
+          "source": {
+            "title": "2027 State of Agent Engineering (LangChain)",
+            "url": "https://langchain.com/state-of-agent-engineering"
+          },
+          "published": "2026-12-10",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "System Design & Architecture",
+      "items": [
+        {
+          "title": "Lyft đưa dịch vụ thanh toán vào load test production bằng một payment provider giả",
+          "summary": "Lyft cài một provider giả theo đúng interface nội bộ đang trừu tượng hoá các cổng thanh toán (tokenize, authorize, capture, refund, void), nên router và các service phía trên không phải sửa gì. Kịch bản lỗi được gắn vào payment token để capture và refund sau đó cư xử nhất quán với lần authorize ban đầu; chỉ user mô phỏng mới gọi được provider này và giao dịch được gắn tag riêng. Lyft nói rõ nó không thay sandbox của processor vì không kiểm tra việc dựng request hay map lỗi của từng bên.",
+          "apply": "Nếu hệ thống đã có lớp adapter cho bên thứ ba, đặt fake ở đúng lớp đó và mã hoá kịch bản lỗi vào định danh (token, id) để test được cả luồng retry và hoàn tiền mà không đụng tiền thật.",
+          "source": {
+            "title": "Lyft Extends Production Load Testing to Payment Services with Fake Provider (InfoQ)",
+            "url": "https://www.infoq.com/news/2026/12/lyft-fake-payment-provider/"
+          },
+          "published": "2026-12-14",
+          "kind": "tin"
+        },
+        {
+          "title": "I test in prod (Charity Majors, Increment)",
+          "summary": "Bài lập luận rằng chọn giữa test trước khi deploy và test trên production là một lựa chọn giả: hệ phân tán nào cũng đang bị production test, vấn đề là có công cụ để làm việc đó an toàn hay không (feature flag, canary, observability tốt, khả năng rollback nhanh). Đọc cùng case Lyft ở trên để thấy một cách hiện thực cụ thể.",
+          "apply": "Liệt kê những gì team không thể quan sát được khi một thay đổi đang chạy ở 1% traffic; đó là danh sách việc cần làm trước khi dám test trên production.",
+          "source": {
+            "title": "I test in prod (Increment, Issue 10)",
+            "url": "https://increment.com/testing/i-test-in-production/"
+          },
+          "published": "2019-08",
+          "kind": "bài đọc"
+        }
+      ]
+    },
+    {
+      "title": "Open Source & công cụ mới",
+      "items": [
+        {
+          "title": "Meta mở mã bộ công cụ chứng minh hình thức cho code C/C++, kể cả code do AI viết",
+          "summary": "Meta Superintelligence Labs phát hành ba repo gồm Leanified Hoare Logic, ProofCert và một agentic skill 'code-proof': LLM đề xuất đặc tả và chứng minh, còn kernel nhỏ của Lean kiểm tra lại, nên model không nằm trong phần được tin cậy. Meta demo bằng một chứng minh trên mã C của Apache httpd 2.4.51, nhưng nói rõ chỉ chứng minh một thuộc tính an toàn chuỗi đường dẫn, không thay cho test hay fuzzing.",
+          "apply": "Đáng thử trên home lab với một hàm C nhỏ, hay bị lỗi biên (parser, xử lý buffer) để hiểu chi phí thật của việc viết đặc tả trước khi nghĩ tới áp dụng rộng.",
+          "source": {
+            "title": "Code proof for everybody (Meta AI Research)",
+            "url": "https://research.meta.ai/blog/code-proof-for-everybody"
+          },
+          "published": "2026-12",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "Career & kỹ năng mềm",
+      "items": [
+        {
+          "title": "Software Architecture is Overrated, Clear and Simple Design is Underrated (Gergely Orosz)",
+          "summary": "Từ kinh nghiệm ở Uber, tác giả cho rằng thiết kế tốt là thiết kế mà cả team hiểu được: tài liệu đơn giản bằng Google Docs và sơ đồ cơ bản, ít thuật ngữ, và luôn đánh giá theo bối cảnh và mục tiêu cụ thể thay vì theo pattern trong sách. Bài hợp với tech lead đang phải viết design doc và dẫn buổi review kiến trúc.",
+          "apply": "Ở design doc tiếp theo, thử giải thích kiến trúc cho một kỹ sư mới vào trong 5 phút; chỗ nào phải dùng tới thuật ngữ mới nói được là chỗ cần đơn giản hoá.",
+          "source": {
+            "title": "Software Architecture is Overrated, Clear and Simple Design is Underrated",
+            "url": "https://blog.pragmaticengineer.com/software-architecture-is-overrated/"
+          },
+          "published": "2019-10",
+          "kind": "bài đọc"
+        }
+      ]
+    },
+    {
+      "title": "Đáng chú ý khác",
+      "items": [
+        {
+          "title": "NemesIIS (CVE-2026-142748): RCE không cần xác thực trên ASP.NET Framework chạy IIS, đã bị khai thác diện rộng",
+          "summary": "Lỗi code injection trong pipeline biên dịch runtime của ASP.NET trên .NET Framework (CVSS 9.8), chỉ cần một HTTP request; Microsoft vá ngày 8/12, CISA đưa vào danh mục KEV ngày 9/12 và đã có PoC công khai cùng ghi nhận khai thác thực tế. ASP.NET Core và .NET 5 trở lên không bị ảnh hưởng.",
+          "apply": "Kiểm kê ngay mọi máy Windows còn chạy ứng dụng ASP.NET kiểu cũ trên IIS (thường là hệ thống legacy ít ai nhớ), cài bản vá tháng 12 và khởi động lại; máy chạy Windows hết hỗ trợ thì cô lập khỏi Internet.",
+          "source": {
+            "title": "Critical NemesIIS Microsoft flaw now widely exploited in attacks (BleepingComputer)",
+            "url": "https://www.bleepingcomputer.com/news/security/critical-nemesiis-microsoft-flaw-now-widely-exploited-in-attacks/"
+          },
+          "published": "2026-12",
+          "kind": "tin"
+        }
+      ]
+    }
+  ],
+  "knowledge": {
+    "title": "Idempotent consumer với bảng inbox: xử lý message at-least-once mà không bị trùng",
+    "body": "Kafka, SQS, RabbitMQ hay outbox relay đều chỉ đảm bảo at-least-once: consumer crash sau khi xử lý nhưng trước khi commit offset hoặc ack thì message sẽ được giao lại. Nếu xử lý là cộng tiền, gửi email hay tạo đơn, giao lại nghĩa là làm hai lần.\n\nCách nền tảng là idempotent consumer: mỗi message mang một id ổn định do producer sinh (không phải offset), consumer ghi id đó vào bảng inbox có ràng buộc unique trong cùng transaction với thay đổi nghiệp vụ. Nếu insert bị trùng, message đã được xử lý rồi, chỉ cần ack và bỏ qua.\n\nĐiểm mấu chốt là hai thao tác phải nằm chung một transaction của cùng database; nếu side effect nằm ngoài DB (gọi API bên thứ ba) thì phải truyền tiếp id đó làm idempotency key cho bên kia. Dọn bảng inbox theo thời gian giữ lâu hơn cửa sổ retry tối đa của broker, ví dụ 7 ngày.",
+    "example": "BEGIN;\nINSERT INTO inbox (message_id, consumer, received_at)\nVALUES ($1, 'billing', now())\nON CONFLICT (message_id, consumer) DO NOTHING;\n-- 0 dòng được chèn: đã xử lý, ROLLBACK rồi ack message\nUPDATE accounts SET balance = balance + $2 WHERE id = $3;\nCOMMIT;\n-- sau COMMIT mới commit offset / ack"
+  },
+  "sources": [
+    {
+      "title": "PEP 824: None-coalescing operators (discuss.python.org)",
+      "url": "https://discuss.python.org/t/pep-824-none-coalescing-operators/109161/93"
+    },
+    {
+      "title": "PEP 824 – None-coalescing operators",
+      "url": "https://peps.python.org/pep-0824/"
+    },
+    {
+      "title": "aws-advanced-rust-wrapper-tokio-postgres (docs.rs)",
+      "url": "https://docs.rs/aws-advanced-rust-wrapper-tokio-postgres"
+    },
+    {
+      "title": "AWS Advanced Wrapper docs: Rust overview",
+      "url": "https://aws.github.io/aws-advanced-wrapper-docs/rust/overview"
+    },
+    {
+      "title": "Kubernetes 1.38 Makes Pod Resource Resizing, GPU Partitioning Stable (Linuxiac)",
+      "url": "https://linuxiac.com/kubernetes-1-38-makes-pod-resource-resizing-gpu-partitioning-stable/"
+    },
+    {
+      "title": "Kubernetes Releases",
+      "url": "https://kubernetes.io/releases/"
+    },
+    {
+      "title": "Kubernetes v1.38 Sneak Peek",
+      "url": "https://kubernetes.io/blog/2026/11/23/kubernetes-v1-38-sneak-peek/"
+    },
+    {
+      "title": "Accurate, robust transcription for real-world audio (Google)",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-transcribe-1/"
+    },
+    {
+      "title": "2027 State of Agent Engineering (LangChain)",
+      "url": "https://langchain.com/state-of-agent-engineering"
+    },
+    {
+      "title": "December 2026 LangChain Newsletter",
+      "url": "https://langchain.com/blog/december-2026-langchain-newsletter"
+    },
+    {
+      "title": "Lyft Extends Production Load Testing to Payment Services with Fake Provider (InfoQ)",
+      "url": "https://www.infoq.com/news/2026/12/lyft-fake-payment-provider/"
+    },
+    {
+      "title": "I test in prod (Increment)",
+      "url": "https://increment.com/testing/i-test-in-production/"
+    },
+    {
+      "title": "Code proof for everybody (Meta AI Research)",
+      "url": "https://research.meta.ai/blog/code-proof-for-everybody"
+    },
+    {
+      "title": "Software Architecture is Overrated, Clear and Simple Design is Underrated",
+      "url": "https://blog.pragmaticengineer.com/software-architecture-is-overrated/"
+    },
+    {
+      "title": "Critical NemesIIS Microsoft flaw now widely exploited in attacks (BleepingComputer)",
+      "url": "https://www.bleepingcomputer.com/news/security/critical-nemesiis-microsoft-flaw-now-widely-exploited-in-attacks/"
+    },
+    {
+      "title": "Critical Microsoft 'NemesIIS' Flaw Under Active Exploitation (Dark Reading)",
+      "url": "https://darkreading.com/vulnerabilities-threats/critical-microsoft-nemesiis-flaw-active-exploitation"
+    },
+    {
+      "title": ".NET Framework ASP.NET IIS RCE (Cloudflare Radar)",
+      "url": "https://radar.cloudflare.com/zero-wire/dotnet-framework-aspnet-iis-rce"
+    }
+  ],
+  "generated_at": "2026-12-17T01:25:56Z"
+}
