@@ -1,5 +1,6 @@
 {
   "dates": [
+    "2026-12-18",
     "2026-12-17",
     "2026-12-16",
     "2026-12-15",
@@ -64,6 +65,7 @@
     "2026-10-17"
   ],
   "summaries": {
+    "2026-12-18": "Lỗ hổng vCenter CVE-2026-123903 đã bị khai thác, hạn vá của CISA là 18/12; Anthropic mở Sign in with Claude; GHES 3.23 khoá cache Actions cho trigger không tin cậy; Wise kể chuyện đi từ monolith tới 900 service.",
     "2026-12-17": "Kubernetes 1.38 chính thức ra mắt; NemesIIS trên IIS/ASP.NET Framework bị khai thác diện rộng; Python 3.16 có toán tử ??; Lyft đưa thanh toán vào load test production bằng provider giả.",
     "2026-12-16": "Shopify viết lại Storefront Renderer bằng Rust trong 90 ngày nhờ vòng kiểm chứng tự động; OpenTelemetry Transform processor lên v1; Copilot cho model viết chương trình để gọi tool; LeadDev cảnh báo code AI trông đúng nhưng sai.",
     "2026-12-15": "Quarkus 4.0 lên Java 21 và HTTP/3, Go vá lỗi DoS ở ReverseProxy, GKE có IP egress theo namespace, Gemini đổi tool giữa phiên mà giữ cache, cùng hai CVE Kubernetes cần patch.",

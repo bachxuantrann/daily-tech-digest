@@ -1,0 +1,256 @@
+{
+  "date": "2026-12-18",
+  "summary": "Lỗ hổng vCenter CVE-2026-123903 đã bị khai thác, hạn vá của CISA là 18/12; Anthropic mở Sign in with Claude; GHES 3.23 khoá cache Actions cho trigger không tin cậy; Wise kể chuyện đi từ monolith tới 900 service.",
+  "sections": [
+    {
+      "title": "Backend",
+      "items": [
+        {
+          "title": "Netflix công bố bản preview của ja: môi trường dev trên terminal cho Java module, Maven và Gradle",
+          "summary": "ja cần JDK 25 trở lên, coi module-info.java là định nghĩa dự án để build, test và đóng gói, đồng thời vẫn chạy được với dự án Maven và Gradle. Nó điều phối bốn công cụ độc lập là jig, jfmt, jist và jdocserver, giấy phép Apache 2.0, và README ghi rõ vẫn đang ở giai đoạn preview.",
+          "apply": "Nếu team đã lên JDK 25, thử ja trên một service nhỏ có module-info để xem có bớt được phần cấu hình build lặp lại không, nhưng đừng thay Maven hay Gradle ở dự án chính khi nó còn preview.",
+          "source": {
+            "title": "Netflix Previews ja, a Terminal Development Environment for Java Modules, Maven, and Gradle (InfoQ)",
+            "url": "https://www.infoq.com/news/2026/12/netflix-ja-java-module-toolchain/"
+          },
+          "published": "2026-12",
+          "kind": "tin"
+        },
+        {
+          "title": "JDK 28 vào Rampdown Phase One: chốt 12 JEP, GA tháng 3/2027",
+          "summary": "Mark Reinhold xác nhận JDK 28 đã khoá tính năng, không thêm JEP nào nữa. Danh sách có Lazy Constants (preview lần bốn) và Vector API (incubator lần mười ba), cùng ZGC tự chỉnh kích thước heap (JEP 546) đã nhắc hôm 13/12.",
+          "apply": "Từ giờ đến tháng 3 là lúc chạy CI với bản early access JDK 28 để bắt sớm lỗi của thư viện và agent bytecode.",
+          "source": {
+            "title": "Java News Roundup: JDK 28 in Rampdown, JDK 29 Expert Group, MicroProfile, JobRunr, JHipster (InfoQ)",
+            "url": "https://www.infoq.com/news/2026/12/java-news-roundup-nov30-2026/"
+          },
+          "published": "2026-12",
+          "kind": "tin"
+        },
+        {
+          "title": "Aurora DSQL preview phiên bản 2026.1 dựa trên PostgreSQL 18, nâng major version không cần dừng cluster",
+          "summary": "Bản preview này thêm cơ chế nâng cấp major version mà đọc ghi vẫn chạy trong lúc chuyển, chọn phiên bản bằng tham số khởi động amzn-cluster-version. Hiện chỉ thử được trên cluster tạm (ephemeral) và tài liệu mới nói tới cluster một Region.",
+          "apply": "Nếu đang đánh giá DSQL, kiểm tra xem các tính năng PostgreSQL 18 mà bạn cần có thực sự được bật không, vì thông báo chưa liệt kê.",
+          "source": {
+            "title": "Cluster versions in Aurora DSQL (AWS docs)",
+            "url": "https://docs.aws.amazon.com/aurora-dsql/latest/userguide/cluster-versions.html"
+          },
+          "published": "2026-12-08",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "DevOps / Cloud",
+      "items": [
+        {
+          "title": "GitHub Enterprise Server 3.23 GA: workflow chạy từ trigger kém tin cậy chỉ được đọc cache",
+          "summary": "Bản 3.23 ra ngày 15/12 mang sang GHES thay đổi mà github.com đã áp dụng từ tháng 6: các sự kiện như pull_request_target, issue_comment hay workflow_run từ fork chạy trên nhánh mặc định chỉ nhận token cache read-only. Mục tiêu là chặn kiểu tấn công đầu độc cache rồi để job release nhặt lại.",
+          "apply": "Khi nâng lên 3.23, tìm các workflow bị cảnh báo không lưu được cache và đừng vội đặt cache mode thành write cho job kém tin cậy, vì làm vậy mở lại đúng lỗ hổng vừa được đóng.",
+          "source": {
+            "title": "Read-only Actions cache for untrusted triggers (GitHub Changelog)",
+            "url": "https://github.blog/changelog/2026-06-26-read-only-actions-cache-for-untrusted-triggers/"
+          },
+          "published": "2026-12-15",
+          "kind": "tin"
+        },
+        {
+          "title": "LinkedIn chạy Kubernetes tự quản trên hơn 500.000 máy bare-metal",
+          "summary": "Bài kỹ thuật của LinkedIn mô tả gần như mọi loại workload, từ service stateless, hệ stateful, batch tới AI, đều chạy trên nền này. Họ chọn cụm khoảng 6.000 node, đặt control plane ngoài Kubernetes với quota etcd 32 GiB, và dùng một Compute Broker để giao node cho bên bảo trì, nhờ đó vá cả fleet trong dưới 30 ngày mà không cần thao tác tay.",
+          "apply": "Ý đáng học là tách hẳn luồng bảo trì node thành một API có chủ (ai đang giữ node, vì sao) thay vì để script drain chạy tự do.",
+          "source": {
+            "title": "LinkedIn Runs Self-Managed Kubernetes Across 500,000 Bare-Metal Servers (InfoQ)",
+            "url": "https://www.infoq.com/news/2026/12/linkedin-kubernetes-bare-metal/"
+          },
+          "published": "2026-12",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "AI Engineering thực chiến",
+      "items": [
+        {
+          "title": "Anthropic ra Sign in with Claude (beta), Plugins API ra khỏi beta",
+          "summary": "Từ 16/12, người dùng có thể đăng ký hoặc đăng nhập vào app, website và connector bằng tài khoản Claude; developer tạo một OAuth app trong Claude Console dùng chung cho cả connector và trang login. Bản beta chỉ dùng để xác thực: app không được gọi Claude hay tính tiền thay người dùng. Cùng đợt, Plugins API không còn cần beta header.",
+          "apply": "Nếu bạn đang làm connector hoặc MCP server cho người dùng Claude, đây là cách gộp đăng nhập vào một luồng OAuth, nhưng vẫn cần hệ phân quyền riêng của mình vì token này không mang theo quyền dùng model.",
+          "source": {
+            "title": "Claude Platform release notes",
+            "url": "https://platform.claude.com/docs/en/release-notes/overview"
+          },
+          "published": "2026-12-16",
+          "kind": "tin"
+        },
+        {
+          "title": "InfoQ: dựng niềm tin cho việc để AI hiện đại hoá codebase bằng vòng lặp agent có giới hạn",
+          "summary": "Bài dùng một ca chuyển ORM từ Propel sang Eloquent: việc tìm tham chiếu giao cho AST parser, kiểm tra giao cho linter và test gate, model chỉ làm phần biến đổi cần suy luận. Mỗi file có số lần sửa tối đa, dừng khi gặp lại đúng một lỗi, lỗi thì rollback về commit xanh gần nhất, và mọi nhận định kiến trúc do AI đưa ra phải dẫn bằng chứng trong repo hoặc ghi là chưa biết.",
+          "apply": "Khi giao agent một migration lớn, đặt sẵn ba thứ: giới hạn số vòng sửa mỗi file, điều kiện dừng khi lỗi lặp lại, và rollback tự động theo từng file.",
+          "source": {
+            "title": "Engineering Trust into AI-Led Modernization: Evidence-Based Analysis, Explicit Standards and Bounded Agent Loops (InfoQ)",
+            "url": "https://www.infoq.com/articles/engineering-trust-ai-modernization/"
+          },
+          "published": "2026-12-14",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "System Design & Architecture",
+      "items": [
+        {
+          "title": "Wise đi từ monolith Grails tới hơn 900 microservice để làm tài khoản đa tiền tệ",
+          "summary": "Talk QCon của Andrei Tognolo (đăng trên InfoQ ngày 9/12) kể rằng khi Wise mở rộng từ chuyển tiền sang số dư đa tiền tệ, các phần payin, payout và kiểm soát gian lận phải dùng chung, tạo ra coupling. Họ chọn giữ lại thực thể transfer cũ để giao hàng nhanh và thiết kế lại dần phần còn lại, chấp nhận nợ kỹ thuật có chủ đích.",
+          "apply": "Khi mở sản phẩm mới trên lõi cũ, viết rõ thực thể nào được tái dùng tạm thời và điều kiện nào thì phải tách nó ra, để nợ kỹ thuật có ngày đáo hạn.",
+          "source": {
+            "title": "Evolving Wise Architecture to Power a Global Account (InfoQ)",
+            "url": "https://www.infoq.com/presentations/wise-microservices-architecture-evolution-modularity/"
+          },
+          "published": "2026-12-09",
+          "kind": "tin"
+        },
+        {
+          "title": "Deconstructing the Monolith (Shopify)",
+          "summary": "Đối trọng tốt với câu chuyện của Wise: Shopify chọn không tách microservice mà chia monolith Rails thành các component có ranh giới và interface rõ, kèm công cụ kiểm tra phụ thuộc. Bài cho thấy phần lớn lợi ích của việc tách service nằm ở ranh giới, không nhất thiết ở mạng.",
+          "apply": "Trước khi tách service, thử vẽ và ép ranh giới module ngay trong monolith; nếu không giữ nổi ranh giới ở đó thì tách ra mạng cũng không giữ được.",
+          "source": {
+            "title": "Deconstructing the Monolith: Designing Software that Maximizes Developer Productivity (Shopify Engineering)",
+            "url": "https://shopify.engineering/deconstructing-monolith-designing-software-maximizes-developer-productivity"
+          },
+          "published": "2019-02",
+          "kind": "bài đọc"
+        }
+      ]
+    },
+    {
+      "title": "Open Source & công cụ mới",
+      "items": [
+        {
+          "title": "Rust Anything: harness và MCP server để agent port code sang Rust, chặn deploy đến khi hành vi khớp",
+          "summary": "Thay vì dịch cú pháp, công cụ ghi lại hành vi của chương trình gốc (từ fuzzing và test suite có sẵn như Jest, pytest), rồi để coding agent viết Rust và chỉ cho ship khi mọi ca ghi lại đều khớp. Một binary Rust đứng ở cửa, gọi phần đã port và rơi về runtime cũ cho phần chưa port. Hỗ trợ Node.js, Python, C, Go, Ruby, Java; giấy phép MIT. Số liệu hiệu năng là do dự án tự công bố.",
+          "apply": "Thử trên một CLI nội bộ có test tốt ở home lab để xem kiểu kiểm chứng record và replay hoạt động thế nào, kể cả khi bạn không định chuyển sang Rust.",
+          "source": {
+            "title": "Rust Anything Automates Incremental Rust Migrations Using Behavioral Recording and Replay (InfoQ)",
+            "url": "https://www.infoq.com/news/2026/12/automated-rust-transcoding/"
+          },
+          "published": "2026-12-17",
+          "kind": "tin"
+        },
+        {
+          "title": "Kiri: runtime container viết bằng Rust, thay Docker Desktop trên macOS, Windows và Linux",
+          "summary": "Kiri cài đặt Docker Engine API nên docker CLI, Compose và buildx dùng như cũ, không cần runc, shim hay dockerd; trên macOS và Windows chạy trong một VM Linux nhỏ, trên Linux chạy thẳng trên kernel. Có lệnh kiri import để chuyển image, volume và container từ Docker Desktop hoặc OrbStack. Dự án còn rất mới, lên Show HN ngày 17/12, số đo khởi động nhanh là của tác giả.",
+          "apply": "Đáng thử trên máy dev hoặc home lab với một file Compose thật; kiểm tra kỹ phần mạng và port publish vì có báo cáo chậm hơn Docker khi truyền dữ liệu lớn.",
+          "source": {
+            "title": "libracoder/kiri (GitHub)",
+            "url": "https://github.com/libracoder/kiri"
+          },
+          "published": "2026-12",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "Career & kỹ năng mềm",
+      "items": [
+        {
+          "title": "Who Needs an Architect? (Martin Fowler)",
+          "summary": "Fowler định nghĩa kiến trúc là những quyết định khó thay đổi về sau, và cho rằng vai trò architect giá trị nhất là người làm cho team giỏi lên, giúp giảm số quyết định không thể đảo ngược, chứ không phải người ra mọi quyết định. Bài ngắn, đọc lại rất hợp khi bạn bắt đầu làm tech lead.",
+          "apply": "Mỗi khi review thiết kế, hỏi thêm một câu: quyết định nào ở đây khó đảo ngược, và có cách nào làm nó dễ đảo ngược hơn không.",
+          "source": {
+            "title": "Who Needs an Architect? (IEEE Software, martinfowler.com)",
+            "url": "https://martinfowler.com/ieeeSoftware/whoNeedsArchitect.pdf"
+          },
+          "published": "2003-07",
+          "kind": "bài đọc"
+        }
+      ]
+    },
+    {
+      "title": "Đáng chú ý khác",
+      "items": [
+        {
+          "title": "vCenter CVE-2026-123903 (CVSS 9.8) đã bị khai thác, CISA đặt hạn vá 18/12",
+          "summary": "Lỗi nằm ở VMware Directory Service phục vụ SSO của vCenter, cho phép vượt xác thực qua mạng mà không cần tài khoản. CISA đưa vào danh mục KEV ngày 15/12; Broadcom không có workaround, chỉ có bản sửa 9.1.2, 9.0.2.0300 và 8.0 Update 3m. Đã có báo cáo kẻ tấn công tạo tài khoản admin tên svc-vpx.",
+          "apply": "Nếu hạ tầng còn vCenter, vá ngay và rà danh sách tài khoản quản trị tìm user lạ, nhất là svc-vpx.",
+          "source": {
+            "title": "CISA Warns of Critical VMware vCenter Vulnerability Exploited in Attacks",
+            "url": "https://cybersecuritynews.com/vmware-vcenter-vulnerability-cve-2026-123903/"
+          },
+          "published": "2026-12-15",
+          "kind": "tin"
+        }
+      ]
+    }
+  ],
+  "knowledge": {
+    "title": "Strangler fig: thay hệ cũ từng phần sau một lớp định tuyến",
+    "body": "Strangler fig là cách thay một hệ cũ mà không viết lại toàn bộ rồi cắt chuyển một lần. Bạn đặt một lớp định tuyến (proxy, API gateway, hoặc một entry point mới) phía trước hệ cũ, rồi chuyển từng route hoặc từng chức năng sang hệ mới; phần chưa chuyển vẫn đi về hệ cũ. Khi hệ cũ không còn nhận traffic nào thì gỡ bỏ.\n\nĐiều quyết định thành bại là khả năng so sánh và lùi lại: trước khi chuyển hẳn một route, cho hệ mới chạy song song (shadow) hoặc nhận một phần nhỏ traffic, so kết quả với hệ cũ, và giữ cờ để quay về ngay. Dữ liệu là phần khó nhất: nếu hai hệ cùng ghi một bảng, hãy chọn một bên làm nguồn sự thật cho từng thực thể và đồng bộ một chiều, tránh dual-write.\n\nRust Anything (front-door binary rơi về runtime cũ) và Wise (giữ thực thể transfer, thiết kế lại dần) hôm nay đều là biến thể của pattern này. Sai lầm hay gặp là dừng giữa chừng: hai hệ cùng sống vô thời hạn, chi phí vận hành gấp đôi, nên cần đặt mốc gỡ hệ cũ ngay từ đầu.",
+    "example": "# Nginx: chuyển dần /orders sang service mới, phần còn lại vẫn về monolith\nsplit_clients \"${request_id}\" $orders_backend {\n    10%  orders_new;      # tăng dần 10 -> 50 -> 100\n    *    legacy;\n}\nupstream legacy     { server monolith:8080; }\nupstream orders_new { server orders-svc:8080; }\n\nserver {\n    location /orders/ { proxy_pass http://$orders_backend; }\n    location /        { proxy_pass http://legacy; }\n}"
+  },
+  "sources": [
+    {
+      "title": "Netflix Previews ja (InfoQ)",
+      "url": "https://www.infoq.com/news/2026/12/netflix-ja-java-module-toolchain/"
+    },
+    {
+      "title": "Netflix/ja (GitHub)",
+      "url": "https://github.com/Netflix/ja"
+    },
+    {
+      "title": "Java News Roundup: JDK 28 in Rampdown (InfoQ)",
+      "url": "https://www.infoq.com/news/2026/12/java-news-roundup-nov30-2026/"
+    },
+    {
+      "title": "Cluster versions in Aurora DSQL (AWS docs)",
+      "url": "https://docs.aws.amazon.com/aurora-dsql/latest/userguide/cluster-versions.html"
+    },
+    {
+      "title": "Read-only Actions cache for untrusted triggers (GitHub Changelog)",
+      "url": "https://github.blog/changelog/2026-06-26-read-only-actions-cache-for-untrusted-triggers/"
+    },
+    {
+      "title": "LinkedIn Runs Self-Managed Kubernetes Across 500,000 Bare-Metal Servers (InfoQ)",
+      "url": "https://www.infoq.com/news/2026/12/linkedin-kubernetes-bare-metal/"
+    },
+    {
+      "title": "Claude Platform release notes",
+      "url": "https://platform.claude.com/docs/en/release-notes/overview"
+    },
+    {
+      "title": "Anthropic launches Sign in with Claude, but it won't share your plan (The Next Web)",
+      "url": "https://thenextweb.com/news/anthropic-sign-in-with-claude-beta-plugins-apps"
+    },
+    {
+      "title": "Engineering Trust into AI-Led Modernization (InfoQ)",
+      "url": "https://www.infoq.com/articles/engineering-trust-ai-modernization/"
+    },
+    {
+      "title": "Evolving Wise Architecture to Power a Global Account (InfoQ)",
+      "url": "https://www.infoq.com/presentations/wise-microservices-architecture-evolution-modularity/"
+    },
+    {
+      "title": "Deconstructing the Monolith (Shopify Engineering)",
+      "url": "https://shopify.engineering/deconstructing-monolith-designing-software-maximizes-developer-productivity"
+    },
+    {
+      "title": "Rust Anything (InfoQ)",
+      "url": "https://www.infoq.com/news/2026/12/automated-rust-transcoding/"
+    },
+    {
+      "title": "libracoder/kiri (GitHub)",
+      "url": "https://github.com/libracoder/kiri"
+    },
+    {
+      "title": "Who Needs an Architect? (Martin Fowler)",
+      "url": "https://martinfowler.com/ieeeSoftware/whoNeedsArchitect.pdf"
+    },
+    {
+      "title": "CISA Warns of Critical VMware vCenter Vulnerability Exploited in Attacks",
+      "url": "https://cybersecuritynews.com/vmware-vcenter-vulnerability-cve-2026-123903/"
+    },
+    {
+      "title": "vCenter CVE-2026-123903 exploitation before KEV (Lupovis)",
+      "url": "https://www.lupovis.io/blog/vcenter-cve-2026-123903-exploitation-before-kev"
+    }
+  ],
+  "generated_at": "2026-12-18T01:26:07Z"
+}
