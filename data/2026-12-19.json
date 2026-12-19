@@ -1,0 +1,232 @@
+{
+  "date": "2026-12-19",
+  "summary": "Kubernetes 1.38 đưa lõi workload-aware scheduling lên beta, GitHub App nhận OIDC từ Actions thay secret tĩnh, OpenAI khai tử fine-tuning tự phục vụ, và Azure Storage sập 11 giờ vì chính bản quét bảo mật nội bộ.",
+  "sections": [
+    {
+      "title": "Backend",
+      "items": [
+        {
+          "title": "Laravel Rust và Laravel Go 0.4.0: unique job, Precognition, đếm có điều kiện không cần load",
+          "summary": "Bản 0.4 của hai framework beta thêm unique job (khai báo qua thuộc tính #[job] bên Rust hoặc option Unique/UniqueFor bên Go), Precognition để validate form theo rule backend ngay khi người dùng gõ, và with_count_where/WithCountWhere để đếm bản ghi khớp điều kiện mà không kéo cả quan hệ về. Có breaking change, và hai bản xử lý Precognition khác nhau: Rust không gọi handler, Go thì có.",
+          "apply": "Nếu đang thử một trong hai framework, đọc upgrade guide trước khi nâng và kiểm tra lại handler có side effect vì bên Go handler vẫn chạy trong lượt validate.",
+          "source": {
+            "title": "Laravel Rust and Go v0.4: Unique Jobs, Precognition (Laravel News)",
+            "url": "https://laravel-news.com/laravel-rust-go-0-4-0"
+          },
+          "published": "2026-12-16",
+          "kind": "tin"
+        },
+        {
+          "title": "The Log: What every software engineer should know about real-time data's unifying abstraction (Jay Kreps)",
+          "summary": "Bài gốc giải thích vì sao một log chỉ-ghi-thêm, có thứ tự, là nền chung cho replication database, tích hợp dữ liệu giữa các hệ thống và stream processing; đây là nền tư tưởng của Kafka và kiến trúc CDC ngày nay. Đọc để hiểu tại sao 'bảng là snapshot của log' chứ không chỉ học cách dùng một broker.",
+          "apply": "Khi thiết kế data platform, thử vẽ lại luồng dữ liệu xem nguồn sự thật là bảng hay log; nếu nhiều hệ thống cần cùng một thay đổi, cân nhắc CDC ra log thay vì dual-write.",
+          "source": {
+            "title": "The Log (LinkedIn Engineering)",
+            "url": "https://engineering.linkedin.com/distributed-systems/log-what-every-software-engineer-should-know-about-real-time-datas-unifying"
+          },
+          "published": "2013-12-16",
+          "kind": "bài đọc"
+        }
+      ]
+    },
+    {
+      "title": "DevOps / Cloud",
+      "items": [
+        {
+          "title": "Kubernetes 1.38: toàn bộ lõi workload-aware scheduling đã lên beta",
+          "summary": "Topology-aware scheduling, API CompositePodGroup (nhóm pod phân cấp), các API scheduling dùng lại được cho controller và tích hợp với Job (trường spec.scheduling trong batch/v1) cùng lên beta, nối tiếp gang scheduling và workload-aware preemption từ 1.37. Tính năng vẫn opt-in; feature gate WorkloadWithJob mặc định tắt, còn Deployment mới có bản alpha.",
+          "apply": "Team chạy job AI/batch nhiều pod nên dựng một cluster thử 1.38, bật feature gate và so với Kueue hoặc Volcano đang dùng trước khi tính chuyện bỏ scheduler ngoài.",
+          "source": {
+            "title": "Kubernetes v1.38: Workload-Aware Scheduling Core Is Now Beta",
+            "url": "https://kubernetes.io/blog/2026/12/17/kubernetes-v1-38-workload-aware-scheduling/"
+          },
+          "published": "2026-12-17",
+          "kind": "tin"
+        },
+        {
+          "title": "GitHub App tin workflow Actions làm credential qua OIDC (public preview)",
+          "summary": "GitHub App giờ hỗ trợ workload federation: workflow dùng OIDC token của chính nó để lấy quyền của App, thay cho private key hay token tĩnh cất trong secret. Đây là mảnh còn thiếu sau khi OIDC đã thay secret khi gọi AWS, GCP, Azure.",
+          "apply": "Liệt kê các workflow đang lưu private key của GitHub App trong secret (thường để push chéo repo hoặc tạo release) và lên kế hoạch chuyển sang federation, giới hạn theo repo và branch.",
+          "source": {
+            "title": "GitHub Apps now trust Actions workflows as credentials (GitHub Changelog)",
+            "url": "https://blog.github.com/changelog/2026-12-18-github-apps-now-trust-actions-workflows-as-credentials/"
+          },
+          "published": "2026-12-18",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "AI Engineering thực chiến",
+      "items": [
+        {
+          "title": "OpenAI dừng fine-tuning tự phục vụ, khuyên chuyển sang prompt cộng retrieval",
+          "summary": "Endpoint tạo và xem job, dashboard, grader đều bị gỡ; người mới bị chặn ngay, khách đang dùng được chạy job tới khoảng 6/1/2027 theo thông báo trên community. Model đã fine-tune vẫn chạy inference cho tới khi base model bị khai tử, ví dụ bản fine-tune của gpt-4.1 và gpt-4.1-mini dừng ngày 14/1/2027.",
+          "apply": "Nếu sản phẩm dựa vào model fine-tune của OpenAI, xuất ngay dữ liệu huấn luyện và bộ eval, rồi đo xem few-shot cộng RAG trên model mới có đạt cùng chất lượng không trước hạn tháng 1.",
+          "source": {
+            "title": "OpenAI Ends Self-Serve Fine-Tuning Dec. 15: What Developers Should Save Now (eWeek)",
+            "url": "https://www.eweek.com/news/openai-fine-tuning-api-december-2026-shutdown/"
+          },
+          "published": "2026-12-11",
+          "kind": "tin"
+        },
+        {
+          "title": "Cloudflare mở mã Infire, inference engine viết bằng Rust, như bản tham khảo nghiên cứu",
+          "summary": "Infire (Apache 2.0) có thiết kế tách prefill và decode thành các server riêng, chuyển KV cache giữa GPU qua RDMA; Cloudflare cho biết disaggregated serving giúp p90 time per token giảm khoảng 3 lần trên Workers AI. Tuy vậy họ sẽ không dùng Infire cho model mới mà chuyển sang SGLang và vLLM vì theo kịp model mới quá tốn công, và cảnh báo bản disaggregated không có xác thực ở tầng ứng dụng.",
+          "apply": "Đọc code và bài viết để hiểu prefill/decode disaggregation trước khi bật tính năng tương tự trong vLLM hoặc SGLang; đừng triển khai Infire ra mạng không tin cậy.",
+          "source": {
+            "title": "Open-sourcing Infire: Lessons from building an inference engine in Rust (Cloudflare)",
+            "url": "https://blog.cloudflare.com/open-sourcing-infire"
+          },
+          "published": "2026-12-11",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "System Design & Architecture",
+      "items": [
+        {
+          "title": "Azure Storage sập nhiều region vì một bản quét bảo mật nội bộ đánh thức lỗi tiềm ẩn ở Host Agent",
+          "summary": "Theo bản preliminary review được báo chí dẫn lại, sự cố bắt đầu 17:20 UTC ngày 13/12, một bản quét bảo mật được phép đã kích hoạt lỗi trong Host Agent quản lý máy chủ storage, kéo theo khoảng 25 dịch vụ Azure phụ thuộc storage. Bản vá vĩnh viễn được rollout theo safe deployment tới khoảng tháng 4/2027; số giờ ảnh hưởng mỗi nguồn ghi một khác (11 đến 18,5 giờ).",
+          "apply": "Vẽ lại chuỗi phụ thuộc của hệ thống tới tầng storage của cloud, đánh dấu dependency nào là cứng và dịch vụ nào có thể chạy suy giảm (đọc cache, xếp hàng ghi) khi storage một region mất.",
+          "source": {
+            "title": "Azure Storage Outage: Microsoft Cites Its Own Security Scan (UC Today)",
+            "url": "https://uctoday.com/azure-storage-outage-security-scan-host-agent"
+          },
+          "published": "2026-12-17",
+          "kind": "tin"
+        },
+        {
+          "title": "Shuffle Sharding: Massive and Magical Fault Isolation (Colm MacCárthaigh, AWS)",
+          "summary": "Bài giải thích cách gán mỗi khách hàng vào một tổ hợp nhỏ ngẫu nhiên các node thay vì một shard cố định, để một khách gây lỗi (poison request, tải đột biến) chỉ làm hỏng tổ hợp của họ, còn khả năng hai khách trùng hoàn toàn tổ hợp là rất nhỏ. Là bổ sung tự nhiên cho bài về sự cố trên: giới hạn bán kính ảnh hưởng ngay từ cách phân phối tải.",
+          "apply": "Với dịch vụ multi-tenant có nhiều worker, thử gán mỗi tenant vào 2 trên N worker theo hash thay vì cho mọi tenant dùng chung toàn bộ pool.",
+          "source": {
+            "title": "Shuffle Sharding: Massive and Magical Fault Isolation",
+            "url": "https://aws.amazon.com/blogs/architecture/shuffle-sharding-massive-and-magical-fault-isolation/"
+          },
+          "published": "2014-04",
+          "kind": "bài đọc"
+        }
+      ]
+    },
+    {
+      "title": "Open Source & công cụ mới",
+      "items": [
+        {
+          "title": "grafatui: xem metric Prometheus và dashboard Grafana ngay trong terminal",
+          "summary": "Công cụ TUI viết bằng Rust, chạy tốt qua SSH, truy vấn thẳng Prometheus và nhập được dashboard Grafana đã export ra JSON (--grafana-json), giữ bố cục lưới 24 cột. Tác giả nói rõ nó để debug nhanh, không thay Grafana cho alert hay quản lý người dùng.",
+          "apply": "Cài bằng cargo install grafatui và trỏ vào Prometheus của home lab để xem nhanh CPU, disk khi đang SSH vào máy mà không cần mở trình duyệt.",
+          "source": {
+            "title": "grafatui (Terminal Trove)",
+            "url": "https://terminaltrove.com/grafatui/"
+          },
+          "published": "2026-12",
+          "kind": "tin"
+        },
+        {
+          "title": "OpenWrt thu hẹp chính sách vá bảo mật: chỉ còn nhánh stable mới nhất và nhánh phát triển",
+          "summary": "Từ 10/12, bản vá bảo mật chỉ được đưa vào dòng stable mới nhất và nhánh main; các dòng cũ hơn không còn được backport. Router trong home lab chạy bản cũ sẽ không nhận thêm bản vá.",
+          "apply": "Kiểm tra phiên bản OpenWrt trên router và AP, lên lịch nâng lên dòng stable mới nhất, sao lưu cấu hình bằng sysupgrade -b trước khi flash.",
+          "source": {
+            "title": "Self-Hosted Weekly: Week 50, 2026 (elest.io)",
+            "url": "https://blog.elest.io/self-hosted-weekly-week-50-2026-syncthing-fix-openwrt-support-cut-go-quantum-safe/"
+          },
+          "published": "2026-12-10",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "Career & kỹ năng mềm",
+      "items": [
+        {
+          "title": "LeadDev: kỹ sư giỏi nhất sẽ viết ít code hơn",
+          "summary": "Bài lập luận rằng khi code rẻ đi, giá trị nằm ở phán đoán: phản biện tính năng không cần thiết, cắt phạm vi, chọn không làm. Thước đo như số ticket đóng hay PR merge không còn phản ánh đóng góp thật.",
+          "apply": "Trong buổi review hiệu suất tới, ghi nhận cụ thể những lần một người chặn được việc thừa hoặc đơn giản hoá thiết kế, không chỉ đếm output.",
+          "source": {
+            "title": "The best engineers will write less code (LeadDev)",
+            "url": "https://leaddev.com/software-quality/the-best-engineers-will-write-less-code"
+          },
+          "published": "2026-12-14",
+          "kind": "tin"
+        },
+        {
+          "title": "LeadDev: junior đang ship mà không học",
+          "summary": "Junior giao mọi câu hỏi cho agent thì không tích luỹ được phán đoán, và team dần mất hiểu biết về hệ thống của chính mình (cognitive debt). Tác giả đề xuất mentoring theo kiểu junior làm cùng agent nhưng phải giải thích lại được kết quả.",
+          "apply": "Thêm một câu hỏi bắt buộc trong review PR của junior: giải thích vì sao cách này đúng và nó hỏng trong trường hợp nào, trước khi approve.",
+          "source": {
+            "title": "Junior engineers are shipping without learning (LeadDev)",
+            "url": "https://leaddev.com/software-quality/junior-engineers-are-shipping-without-learning"
+          },
+          "published": "2026-12-16",
+          "kind": "tin"
+        }
+      ]
+    }
+  ],
+  "knowledge": {
+    "title": "Hedged request: cắt tail latency bằng một request dự phòng có kiểm soát",
+    "body": "Ở hệ thống fan-out, p99 của cả request bị kéo bởi replica chậm nhất (GC, noisy neighbor, disk). Hedged request nghĩa là gửi request tới một replica, nếu sau một ngưỡng (thường đặt bằng p95 của chính lời gọi đó) chưa có phản hồi thì gửi thêm một bản tới replica khác, lấy kết quả nào về trước và huỷ bản còn lại.\n\nVì chỉ khoảng 5% request bị nhân đôi nên tải tăng ít nhưng p99 giảm mạnh; Google mô tả kỹ trong bài The Tail at Scale. Điều kiện bắt buộc: thao tác phải idempotent hoặc chỉ đọc, phải huỷ được request thua để không tốn tài nguyên, và nên giới hạn tỉ lệ hedge (ví dụ tối đa 10% lưu lượng) để không tự gây quá tải khi cả cụm cùng chậm.\n\nĐừng nhầm với retry: retry chờ lỗi hoặc timeout rồi mới gửi lại, còn hedge chạy song song sớm hơn để cắt đuôi phân phối độ trễ.",
+    "example": "func hedged(ctx context.Context, delay time.Duration, call func(context.Context, int) (Resp, error)) (Resp, error) {\n    ctx, cancel := context.WithCancel(ctx)\n    defer cancel() // huỷ request thua\n    ch := make(chan result, 2)\n    go func() { r, err := call(ctx, 0); ch <- result{r, err} }()\n    select {\n    case res := <-ch:\n        return res.r, res.err\n    case <-time.After(delay): // delay ~ p95\n        go func() { r, err := call(ctx, 1); ch <- result{r, err} }()\n    }\n    res := <-ch\n    return res.r, res.err\n}"
+  },
+  "sources": [
+    {
+      "title": "Laravel Rust and Go v0.4: Unique Jobs, Precognition (Laravel News)",
+      "url": "https://laravel-news.com/laravel-rust-go-0-4-0"
+    },
+    {
+      "title": "The Log (LinkedIn Engineering)",
+      "url": "https://engineering.linkedin.com/distributed-systems/log-what-every-software-engineer-should-know-about-real-time-datas-unifying"
+    },
+    {
+      "title": "Kubernetes v1.38: Workload-Aware Scheduling Core Is Now Beta",
+      "url": "https://kubernetes.io/blog/2026/12/17/kubernetes-v1-38-workload-aware-scheduling/"
+    },
+    {
+      "title": "Kubernetes v1.38: The Lotus of the Heart",
+      "url": "https://kubernetes.io/blog/2026/12/16/kubernetes-v1-38-release/"
+    },
+    {
+      "title": "GitHub Apps now trust Actions workflows as credentials (GitHub Changelog)",
+      "url": "https://blog.github.com/changelog/2026-12-18-github-apps-now-trust-actions-workflows-as-credentials/"
+    },
+    {
+      "title": "OpenAI Ends Self-Serve Fine-Tuning Dec. 15 (eWeek)",
+      "url": "https://www.eweek.com/news/openai-fine-tuning-api-december-2026-shutdown/"
+    },
+    {
+      "title": "OpenAI's self-serve fine-tuning availability (OpenAI Community)",
+      "url": "https://community.openai.com/t/openai-s-self-serve-fine-tuning-availability/1380481"
+    },
+    {
+      "title": "Open-sourcing Infire (Cloudflare)",
+      "url": "https://blog.cloudflare.com/open-sourcing-infire"
+    },
+    {
+      "title": "Azure Storage Outage: Microsoft Cites Its Own Security Scan (UC Today)",
+      "url": "https://uctoday.com/azure-storage-outage-security-scan-host-agent"
+    },
+    {
+      "title": "Shuffle Sharding: Massive and Magical Fault Isolation",
+      "url": "https://aws.amazon.com/blogs/architecture/shuffle-sharding-massive-and-magical-fault-isolation/"
+    },
+    {
+      "title": "grafatui (Terminal Trove)",
+      "url": "https://terminaltrove.com/grafatui/"
+    },
+    {
+      "title": "Self-Hosted Weekly: Week 50, 2026 (elest.io)",
+      "url": "https://blog.elest.io/self-hosted-weekly-week-50-2026-syncthing-fix-openwrt-support-cut-go-quantum-safe/"
+    },
+    {
+      "title": "The best engineers will write less code (LeadDev)",
+      "url": "https://leaddev.com/software-quality/the-best-engineers-will-write-less-code"
+    },
+    {
+      "title": "Junior engineers are shipping without learning (LeadDev)",
+      "url": "https://leaddev.com/software-quality/junior-engineers-are-shipping-without-learning"
+    }
+  ],
+  "generated_at": "2026-12-19T01:24:58Z"
+}
