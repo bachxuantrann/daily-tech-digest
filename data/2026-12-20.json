@@ -1,0 +1,205 @@
+{
+  "date": "2026-12-20",
+  "summary": "PHP và Next.js cùng ra bản vá bảo mật lớn, CloudNativePG 1.31 hỗ trợ PostgreSQL 19, Claude Platform có OpenTelemetry GA, và Cloudflare kể chuyện nuôi 40 triệu repo Git trên Durable Objects.",
+  "sections": [
+    {
+      "title": "Backend",
+      "items": [
+        {
+          "title": "PHP 8.6.1, 8.5.14, 8.4.29, 8.3.38, 8.2.37: vá 15 lỗ hổng, 5 lỗi critical",
+          "summary": "Bản bảo mật ngày 17/12 phủ mọi nhánh còn hỗ trợ. Năm lỗi critical có CVSS 4.0 khoảng 9,2 đến 9,3 nhưng phần lớn chỉ khai thác được khi cấu hình khác mặc định, và chưa có báo cáo bị tấn công. Đây gần như là bản vá cuối của PHP 8.2 vì nhánh này hết hỗ trợ bảo mật sau 31/12/2026.",
+          "apply": "Nâng image PHP lên bản vá của nhánh đang dùng, và lên kế hoạch rời 8.2 ngay trong quý tới.",
+          "source": {
+            "title": "PHP 8.6.1 Released With Latest Critical Security Fixes (Phoronix)",
+            "url": "https://phoronix.com/news/PHP-8.6.1-Released"
+          },
+          "published": "2026-12-17",
+          "kind": "tin"
+        },
+        {
+          "title": "Next.js 16.5.2 và 15.5.31: bản bảo mật tháng 12, có lỗi distDir làm lộ khoá mã hoá Server Action",
+          "summary": "Bản vá ngày 15/12 sửa nhiều lỗi mức high. Lỗi đáng để ý nhất (GHSA-rq6j-fh97-5944) xảy ra khi distDir tự cấu hình trùng với thư mục được phục vụ tĩnh, khiến build artifact riêng, kể cả khoá mã hoá Server Action, bị tải về được. Thư mục .next mặc định không bị ảnh hưởng.",
+          "apply": "Nâng phiên bản và kiểm tra next.config.js xem distDir có nằm trong public hay thư mục mà Nginx hoặc CDN đang serve không.",
+          "source": {
+            "title": "Next.js December 2026 Security Release",
+            "url": "https://nextjs.org/blog/december-2026-security-release"
+          },
+          "published": "2026-12-15",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "DevOps / Cloud",
+      "items": [
+        {
+          "title": "CloudNativePG 1.31.0: hỗ trợ PostgreSQL 19, failover an toàn hơn, xuất log qua OpenTelemetry",
+          "summary": "Operator Postgres trên Kubernetes thêm resize tài nguyên Pod tại chỗ, quản lý database và role kiểu khai báo tốt hơn, và cluster mới mặc định dùng image PostgreSQL 19. Lưu ý: nâng lên 1.31 sẽ rolling update mọi cluster một lần vì đổi định nghĩa Pod, CONNECT bị thu hồi khỏi PUBLIC trên database do operator tạo, và cấu hình synchronous replication kiểu cũ bị deprecate.",
+          "apply": "Đọc kỹ release notes, nâng trên staging trước, và chuyển sang Barman Cloud Plugin trước khi lên 1.32.",
+          "source": {
+            "title": "CloudNativePG 1.31.0 and 1.30.3 Released",
+            "url": "https://www.postgresql.org/about/news/cloudnativepg-1310-and-1303-released-3480/"
+          },
+          "published": "2026-12-10",
+          "kind": "tin"
+        },
+        {
+          "title": "Argo CD 3.7.0-rc1: lọc app theo file thay đổi, rollback môi trường với GitOps Promoter",
+          "summary": "Bản RC ngày 16/12 thêm cờ --file cho argocd app list để tìm app bị ảnh hưởng bởi một thay đổi, hiện cảnh báo từ API server ngay trên UI, và thêm health check cho Argo CD Image Updater. Có breaking change ở controller liên quan resource.selectors, nên đừng nâng mù.",
+          "apply": "Dựng một instance thử RC trên home lab hoặc staging, kiểm tra các app dùng resource.selectors trước khi bản GA ra.",
+          "source": {
+            "title": "Argo CD v3.7.0-rc1 changelog",
+            "url": "https://newreleases.io/project/github/argoproj/argo-cd/release/v3.7.0-rc1"
+          },
+          "published": "2026-12-16",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "AI Engineering thực chiến",
+      "items": [
+        {
+          "title": "Claude Platform: OpenTelemetry tracing GA, Rust SDK vào public beta",
+          "summary": "Ngày 16/12 Anthropic đưa tracing OpenTelemetry cho Claude Platform lên GA, nên trace của lời gọi model có thể đổ thẳng vào stack observability sẵn có thay vì một dashboard riêng. Cùng ngày có Rust SDK chính thức ở dạng public beta.",
+          "apply": "Nối trace của LLM vào cùng backend OTel với trace của service để thấy độ trễ model nằm ở đâu trong một request.",
+          "source": {
+            "title": "Claude Platform release notes",
+            "url": "https://platform.claude.com/docs/en/release-notes/overview"
+          },
+          "published": "2026-12-16",
+          "kind": "tin"
+        },
+        {
+          "title": "Gemini Live Duplex 1: model full-duplex vừa nghe vừa nói cho voice agent",
+          "summary": "Google ra Gemini Live 1 và Gemini Live Duplex 1; bản Duplex xử lý audio, video vào và giọng nói ra đồng thời, nên xử lý được việc người dùng ngắt lời hay chen tín hiệu nghe. Hiện chủ yếu tối ưu cho tiếng Anh, chạy qua Live Interactions API bản beta, nhận audio 16 kHz.",
+          "apply": "Nếu đang làm voice bot, đo lại độ trễ và tỉ lệ ngắt lời sai so với pipeline STT, LLM, TTS hiện tại trước khi quyết định đổi.",
+          "source": {
+            "title": "Pushing the frontier of natural conversations with Gemini Live 1 and Gemini Live Duplex 1",
+            "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/"
+          },
+          "published": "2026-12-16",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "System Design & Architecture",
+      "items": [
+        {
+          "title": "Cloudflare: bài học khi mở rộng Git lên 40 triệu repo trong 3 tháng",
+          "summary": "Thay vì một monorepo khổng lồ cho hàng nghìn agent cùng push, Artifacts cho mỗi repo một Durable Object riêng với SQLite riêng, tạo hơn 500.000 repo mỗi ngày, đọc qua API đạt khoảng 42 ms p50. Họ chạy song song hai engine sau feature flag rồi chuyển hàng chục triệu repo mà không cần migration dữ liệu. Mọi số liệu do Cloudflare tự công bố.",
+          "apply": "Khi tải chủ yếu là nhiều tenant nhỏ độc lập, cân nhắc mô hình mỗi tenant một đơn vị trạng thái cô lập thay vì một cluster dùng chung phải shard.",
+          "source": {
+            "title": "What we learned from scaling Git to 40 million repos in 3 months (InfoQ tóm tắt)",
+            "url": "https://infoq.com/news/2026/12/cloudflare-git"
+          },
+          "published": "2026-12-10",
+          "kind": "tin"
+        },
+        {
+          "title": "Avoiding insurmountable queue backlogs (Amazon Builders' Library)",
+          "summary": "Hệ bất đồng bộ dễ tích backlog khi sự cố và hồi phục rất lâu vì phải xử lý cả đống việc cũ mà client đã bỏ. Bài của David Yanacek trình bày cách Amazon tách traffic vượt mức của một khách sang hàng đợi spillover, giới hạn tài nguyên theo workload, đẩy backpressure ngược lên, và dùng tuổi message làm thước đo độ trễ.",
+          "apply": "Thêm metric tuổi message cũ nhất của mỗi queue vào dashboard và cảnh báo theo nó, không chỉ theo độ dài queue.",
+          "source": {
+            "title": "Avoiding insurmountable queue backlogs",
+            "url": "https://aws.amazon.com/builders-library/avoiding-insurmountable-queue-backlogs/"
+          },
+          "kind": "bài đọc"
+        }
+      ]
+    },
+    {
+      "title": "Open Source & công cụ mới",
+      "items": [
+        {
+          "title": "pgbreaker 0.1.0: circuit breaker và rate limit ngay trong PostgreSQL",
+          "summary": "Extension viết bằng C99, không phụ thuộc ngoài, cho phép ngắt nhanh, giới hạn concurrency và rate limit QPS kiểu GCRA theo từng query_id, database và role. Rule lưu ở file trong data directory nên điều khiển được cả trên hot standby chỉ đọc; hỗ trợ PostgreSQL 14 đến 18.",
+          "apply": "Thử trên home lab với một query nặng: đặt rule ở chế độ shadow trước, xem nó chặn gì rồi mới bật thật.",
+          "source": {
+            "title": "pgbreaker 0.1.0 released",
+            "url": "https://www.postgresql.org/about/news/pgbreaker-010-released-3488/"
+          },
+          "published": "2026-12",
+          "kind": "tin"
+        }
+      ]
+    },
+    {
+      "title": "Career & kỹ năng mềm",
+      "items": [
+        {
+          "title": "LeadDev: tốc độ AI của bạn không có hướng",
+          "summary": "Jennifer Riggins lập luận rằng team dùng AI có thể ship nhanh hơn nhưng không tiến gần hơn tới giá trị cho người dùng, trong khi lãnh đạo lại kỳ vọng ROI rõ ràng từ AI. Vai trò của tech lead là giữ hướng đi: chọn đúng việc trước khi tăng tốc làm việc.",
+          "apply": "Ở buổi planning tới, gắn mỗi đầu việc với một chỉ số người dùng cụ thể; việc nào không gắn được thì hỏi lại vì sao làm.",
+          "source": {
+            "title": "Your AI speed has no direction (LeadDev)",
+            "url": "https://leaddev.com/technical-direction/your-ai-speed-has-no-direction"
+          },
+          "published": "2026-12-01",
+          "kind": "bài đọc"
+        }
+      ]
+    }
+  ],
+  "knowledge": {
+    "title": "Startup probe tách khỏi liveness probe: đừng để Kubernetes giết app đang khởi động",
+    "body": "Liveness probe trả lời câu hỏi tiến trình còn sống không; fail đủ số lần thì kubelet restart container. Nếu app khởi động chậm (JVM warm up, load cache, chạy migration), liveness có thể fail ngay trong lúc khởi động và tạo vòng CrashLoopBackOff dù app hoàn toàn khỏe.\n\nStartup probe giải quyết chuyện này: khi nó còn chưa thành công thì liveness và readiness bị tạm hoãn. Bạn cho startup probe một ngân sách rộng (failureThreshold x periodSeconds), còn liveness giữ chặt để phát hiện treo nhanh khi đã chạy.\n\nNguyên tắc đi kèm: liveness chỉ kiểm tra chính tiến trình (event loop còn chạy, không deadlock), tuyệt đối không gọi database hay service khác. Nếu liveness phụ thuộc DB, một lần DB chậm sẽ làm restart hàng loạt Pod và biến sự cố nhỏ thành sập toàn bộ. Kiểm tra dependency thuộc về readiness.",
+    "example": "startupProbe:\n  httpGet: { path: /healthz, port: 8080 }\n  periodSeconds: 5\n  failureThreshold: 60   # cho tối đa 5 phút để khởi động\nlivenessProbe:\n  httpGet: { path: /healthz, port: 8080 }   # chỉ kiểm tra tiến trình\n  periodSeconds: 10\n  failureThreshold: 3\nreadinessProbe:\n  httpGet: { path: /ready, port: 8080 }     # được phép kiểm tra DB, cache\n  periodSeconds: 5"
+  },
+  "sources": [
+    {
+      "title": "PHP 8.6.1 Released With Latest Critical Security Fixes (Phoronix)",
+      "url": "https://phoronix.com/news/PHP-8.6.1-Released"
+    },
+    {
+      "title": "PHP Fixes 15 Vulnerabilities, Five Critical",
+      "url": "https://pbxscience.com/php-fixes-15-vulnerabilities-five-critical-with-cvss-4-0-scores-up-to-9-3/"
+    },
+    {
+      "title": "Next.js December 2026 Security Release",
+      "url": "https://nextjs.org/blog/december-2026-security-release"
+    },
+    {
+      "title": "CloudNativePG 1.31.0 and 1.30.3 Released",
+      "url": "https://www.postgresql.org/about/news/cloudnativepg-1310-and-1303-released-3480/"
+    },
+    {
+      "title": "CloudNativePG 1.31.0 release notes (EDB)",
+      "url": "https://www.enterprisedb.com/docs/postgres_for_kubernetes/latest/rel_notes/1_31_0_rel_notes/"
+    },
+    {
+      "title": "Argo CD v3.7.0-rc1 changelog",
+      "url": "https://newreleases.io/project/github/argoproj/argo-cd/release/v3.7.0-rc1"
+    },
+    {
+      "title": "Claude Platform release notes",
+      "url": "https://platform.claude.com/docs/en/release-notes/overview"
+    },
+    {
+      "title": "Gemini Live 1 and Gemini Live Duplex 1",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/"
+    },
+    {
+      "title": "Gemini Live 1 and Gemini Live Duplex 1 on AI Gateway (Vercel)",
+      "url": "https://vercel.com/changelog/gemini-live-1-and-gemini-live-duplex-1-now-available-on-ai-gateway"
+    },
+    {
+      "title": "Cloudflare scaling Git (InfoQ)",
+      "url": "https://infoq.com/news/2026/12/cloudflare-git"
+    },
+    {
+      "title": "Avoiding insurmountable queue backlogs",
+      "url": "https://aws.amazon.com/builders-library/avoiding-insurmountable-queue-backlogs/"
+    },
+    {
+      "title": "pgbreaker 0.1.0 released",
+      "url": "https://www.postgresql.org/about/news/pgbreaker-010-released-3488/"
+    },
+    {
+      "title": "Your AI speed has no direction (LeadDev)",
+      "url": "https://leaddev.com/technical-direction/your-ai-speed-has-no-direction"
+    }
+  ],
+  "generated_at": "2026-12-20T01:25:21Z"
+}
